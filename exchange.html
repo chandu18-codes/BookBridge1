@@ -1,0 +1,566 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BookBridge | Book Exchange</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#F5F1E8;color:#172B3A}
+header{background:#172B3A;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:24px;font-weight:bold;color:#D8B779}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+.hero{text-align:center;background:#172B3A;color:white;padding:48px 15px}
+.hero h1{font-size:36px}
+.hero span{color:#D8B779}
+main{max-width:1100px;margin:auto;padding:35px 20px}
+.panel{background:white;padding:22px;border-radius:12px;margin-bottom:25px;box-shadow:0 3px 12px #0001}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:7px}
+.full{grid-column:1/-1}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:7px;font:inherit}
+textarea{resize:vertical;min-height:75px}
+button{border:0;border-radius:7px;background:#477A60;color:white;padding:11px 15px;cursor:pointer}
+button:hover{opacity:.85}
+.dark{background:#172B3A}
+.gold{background:#D8B779;color:#172B3A}
+.red{background:#a34b4b}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:25px}
+.stat{background:white;padding:18px;text-align:center;border-radius:10px}
+.stat strong{font-size:25px;color:#477A60;display:block}
+.stat p{font-size:12px;color:#666}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:white;border-radius:11px;overflow:hidden;box-shadow:0 3px 12px #0001}
+.cover{height:130px;background:#e9e1d2;display:grid;place-items:center;font-size:55px}
+.cardbody{padding:16px}
+.card h3{margin:5px 0}
+.card p{font-size:13px;color:#666;line-height:1.5}
+.tag{display:inline-block;background:#fff1d5;color:#805d1e;padding:6px 10px;border-radius:20px;font-size:11px}
+.accepted{background:#e2f0e5;color:#27643d}
+.rejected{background:#f9e5e5;color:#a33}
+.completed{background:#e4eaf5;color:#34517c}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.request{padding:15px;border:1px solid #eee;border-radius:9px;margin:12px 0}
+.request p{font-size:13px;color:#666;line-height:1.5}
+.empty{text-align:center;padding:25px;color:#777}
+.notice{background:#fff8e9;padding:12px;border-left:4px solid #D8B779;font-size:13px;color:#66552e}
+footer{text-align:center;background:#172B3A;color:white;padding:25px}
+@media(max-width:650px){
+.form{grid-template-columns:1fr}
+.full{grid-column:auto}
+.stats{grid-template-columns:1fr 1fr}
+.hero h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">📚 BookBridge</div>
+<nav>
+<a href="index.html">Home</a>
+<a href="books.html">Books</a>
+<a href="borrow.html">Borrow</a>
+<a href="exchange.html">Exchange</a>
+<a href="auth.html">Account</a>
+</nav>
+</header>
+
+<div class="hero">
+<h1>Share Books, <span>Exchange Knowledge</span></h1>
+<p>Give your books a new home and discover something new to read.</p>
+</div>
+
+<main>
+
+<div class="stats">
+<div class="stat"><strong id="offerCount">0</strong><p>Active Offers</p></div>
+<div class="stat"><strong id="requestCount">0</strong><p>Exchange Requests</p></div>
+<div class="stat"><strong id="acceptedCount">0</strong><p>Accepted</p></div>
+<div class="stat"><strong id="completedCount">0</strong><p>Completed</p></div>
+</div>
+
+<!-- OFFER BOOK -->
+<div class="panel">
+<h2>📖 Offer Your Book</h2>
+<p style="color:#777;font-size:14px">Add a book that you are willing to exchange with another reader.</p>
+
+<form id="offerForm" class="form">
+
+<div class="field">
+<label>Book Title</label>
+<input id="bookTitle" required placeholder="Enter book title">
+</div>
+
+<div class="field">
+<label>Author</label>
+<input id="author" required placeholder="Author name">
+</div>
+
+<div class="field">
+<label>Category</label>
+<select id="category" required>
+<option value="">Choose category</option>
+<option>Fiction</option>
+<option>Education</option>
+<option>Technology</option>
+<option>Biography</option>
+<option>Science</option>
+<option>Self Development</option>
+<option>Other</option>
+</select>
+</div>
+
+<div class="field">
+<label>Book Condition</label>
+<select id="condition" required>
+<option value="">Select condition</option>
+<option>Like New</option>
+<option>Very Good</option>
+<option>Good</option>
+<option>Acceptable</option>
+</select>
+</div>
+
+<div class="field">
+<label>Your Name</label>
+<input id="owner" required placeholder="Your name">
+</div>
+
+<div class="field">
+<label>Your Email</label>
+<input id="ownerEmail" type="email" required placeholder="Your email">
+</div>
+
+<div class="field full">
+<label>What type of book would you like in exchange?</label>
+<input id="wanted" required placeholder="Example: Programming or fiction book">
+</div>
+
+<div class="field full">
+<label>Description</label>
+<textarea id="description" placeholder="Tell others about your book"></textarea>
+</div>
+
+<div class="field full">
+<button type="submit">Publish Exchange Offer</button>
+</div>
+</form>
+
+<div class="notice">Please offer only books that you own and are willing to exchange.</div>
+</div>
+
+<!-- AVAILABLE OFFERS -->
+<div class="panel">
+<h2>🔍 Available Exchange Offers</h2>
+<input id="search" placeholder="Search books or authors..." oninput="render()">
+<div class="grid" id="offers"></div>
+</div>
+
+<!-- MY REQUESTS -->
+<div class="panel">
+<h2>📩 My Exchange Requests</h2>
+<div id="myRequests"></div>
+</div>
+
+<!-- RECEIVED REQUESTS -->
+<div class="panel">
+<h2>📬 Requests Received</h2>
+<div id="receivedRequests"></div>
+</div>
+
+<!-- EXCHANGE HISTORY -->
+<div class="panel">
+<h2>📚 Exchange History</h2>
+<div id="history"></div>
+</div>
+
+</main>
+
+<footer>
+<h2 style="color:#D8B779">📚 BookBridge</h2>
+<p>Connecting Communities Through Books.</p>
+<p>© 2026 BookBridge</p>
+</footer>
+
+<script>
+
+// LOCAL DEMONSTRATION STORAGE
+function load(key,fallback){
+ try{return JSON.parse(localStorage.getItem(key))??fallback}
+ catch{return fallback}
+}
+
+let offers=load("bb_exchange_offers",[
+{id:101,title:"The Great Gatsby",author:"F. Scott Fitzgerald",category:"Fiction",condition:"Good",owner:"Demo Member A",email:"demo-a@example.com",wanted:"Another fiction book",description:"A classic novel available for exchange.",status:"Available"},
+{id:102,title:"Python Programming",author:"Demo Author",category:"Technology",condition:"Very Good",owner:"Demo Member B",email:"demo-b@example.com",wanted:"Computer science book",description:"A beginner friendly programming book.",status:"Available"},
+{id:103,title:"The Discovery of India",author:"Jawaharlal Nehru",category:"Biography",condition:"Good",owner:"Demo Member C",email:"demo-c@example.com",wanted:"History or biography book",description:"A book about Indian history.",status:"Available"}
+]);
+
+let requests=load("bb_exchange_requests",[]);
+
+function save(){
+ localStorage.setItem("bb_exchange_offers",JSON.stringify(offers));
+ localStorage.setItem("bb_exchange_requests",JSON.stringify(requests));
+ render();
+}
+
+function currentUser(){
+ try{return JSON.parse(localStorage.getItem("bb_current_user"))}
+ catch{return null}
+}
+
+const logged=currentUser();
+
+if(logged){
+ document.getElementById("owner").value=logged.name||"";
+ document.getElementById("ownerEmail").value=logged.email||"";
+}
+
+// PUBLISH OFFER
+document.getElementById("offerForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const email=document.getElementById("ownerEmail").value.trim().toLowerCase();
+
+ offers.push({
+ id:Date.now(),
+ title:document.getElementById("bookTitle").value.trim(),
+ author:document.getElementById("author").value.trim(),
+ category:document.getElementById("category").value,
+ condition:document.getElementById("condition").value,
+ owner:document.getElementById("owner").value.trim(),
+ email:email,
+ wanted:document.getElementById("wanted").value.trim(),
+ description:document.getElementById("description").value.trim(),
+ status:"Available"
+ });
+
+ save();
+ e.target.reset();
+
+ if(logged){
+ document.getElementById("owner").value=logged.name||"";
+ document.getElementById("ownerEmail").value=logged.email||"";
+ }
+
+ alert("Your exchange offer has been published!");
+});
+
+// REQUEST EXCHANGE
+function requestExchange(id){
+ const offer=offers.find(o=>o.id===id);
+ if(!offer||offer.status!=="Available")return;
+
+ const email=logged?.email?.toLowerCase();
+
+ if(!email){
+  alert("Please login before requesting an exchange.");
+  location.href="auth.html";
+  return;
+ }
+
+ if(email===offer.email.toLowerCase()){
+  alert("You cannot request your own book.");
+  return;
+ }
+
+ const duplicate=requests.some(r=>
+ r.offerId===id&&
+ r.requesterEmail.toLowerCase()===email&&
+ ["Pending","Accepted"].includes(r.status)
+ );
+
+ if(duplicate){
+  alert("You already have an active request for this offer.");
+  return;
+ }
+
+ requests.push({
+ id:Date.now(),
+ offerId:id,
+ title:offer.title,
+ owner:offer.owner,
+ ownerEmail:offer.email,
+ requester:logged.name,
+ requesterEmail:email,
+ offeredBook:"",
+ status:"Pending",
+ date:new Date().toISOString().slice(0,10)
+ });
+
+ const req=requests[requests.length-1];
+ const offered=prompt("Enter the title of the book you are offering in exchange:");
+
+ if(!offered||!offered.trim()){
+  requests.pop();
+  alert("Exchange request cancelled.");
+  return;
+ }
+
+ req.offeredBook=offered.trim();
+ save();
+ alert("Exchange request sent successfully!");
+}
+
+// ACCEPT OR REJECT REQUEST
+function changeRequest(id,status){
+ const req=requests.find(r=>r.id===id);
+ if(!req||req.status!=="Pending")return;
+
+ const offer=offers.find(o=>o.id===req.offerId);
+
+ if(status==="Accepted"){
+  if(!offer||offer.status!=="Available"){
+   alert("This book is no longer available.");
+   return;
+  }
+  offer.status="Exchange Pending";
+ }
+
+ req.status=status;
+ save();
+}
+
+// COMPLETE EXCHANGE
+function completeExchange(id){
+ const req=requests.find(r=>r.id===id);
+ if(!req||req.status!=="Accepted")return;
+
+ const offer=offers.find(o=>o.id===req.offerId);
+ if(offer)offer.status="Exchanged";
+
+ req.status="Completed";
+ save();
+ alert("Exchange marked as completed!");
+}
+
+// CANCEL PENDING REQUEST
+function cancelRequest(id){
+ const req=requests.find(r=>r.id===id);
+ if(!req||req.status!=="Pending")return;
+ req.status="Cancelled";
+ save();
+}
+
+// STATUS LABEL
+function statusTag(status){
+ const cls={
+ "Accepted":"accepted",
+ "Rejected":"rejected",
+ "Completed":"completed",
+ "Cancelled":"rejected"
+ };
+ return '<span class="tag '+(cls[status]||"")+'">'+status+'</span>';
+}
+
+// DISPLAY OFFERS
+function renderOffers(){
+ const area=document.getElementById("offers");
+ area.innerHTML="";
+
+ const search=document.getElementById("search").value.toLowerCase();
+
+ const filtered=offers.filter(o=>
+ o.status==="Available"&&
+ (o.title.toLowerCase().includes(search)||
+ o.author.toLowerCase().includes(search)||
+ o.category.toLowerCase().includes(search))
+ );
+
+ if(!filtered.length){
+  area.innerHTML='<div class="empty">No matching exchange offers found.</div>';
+  return;
+ }
+
+ filtered.forEach(o=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  const cover=document.createElement("div");
+  cover.className="cover";
+  cover.textContent="📖";
+
+  const body=document.createElement("div");
+  body.className="cardbody";
+
+  const title=document.createElement("h3");
+  title.textContent=o.title;
+
+  const author=document.createElement("p");
+  author.textContent="Author: "+o.author;
+
+  const category=document.createElement("p");
+  category.textContent="Category: "+o.category;
+
+  const condition=document.createElement("p");
+  condition.textContent="Condition: "+o.condition;
+
+  const owner=document.createElement("p");
+  owner.textContent="Offered by: "+o.owner;
+
+  const wanted=document.createElement("p");
+  wanted.textContent="Looking for: "+o.wanted;
+
+  const button=document.createElement("button");
+  button.textContent="Request Exchange";
+  button.onclick=()=>requestExchange(o.id);
+
+  body.append(title,author,category,condition,owner,wanted,button);
+  card.append(cover,body);
+  area.append(card);
+ });
+}
+
+// MY SENT REQUESTS
+function renderMine(){
+ const area=document.getElementById("myRequests");
+ area.innerHTML="";
+
+ if(!logged){
+  area.innerHTML='<div class="empty">Login to view your requests.</div>';
+  return;
+ }
+
+ const mine=requests.filter(r=>
+ r.requesterEmail.toLowerCase()===logged.email.toLowerCase()
+ );
+
+ if(!mine.length){
+  area.innerHTML='<div class="empty">You have not requested any exchanges.</div>';
+  return;
+ }
+
+ mine.forEach(r=>{
+  const item=document.createElement("div");
+  item.className="request";
+
+  const heading=document.createElement("h3");
+  heading.textContent=r.title;
+
+  const info=document.createElement("p");
+  info.textContent="Book owner: "+r.owner+" | Your offered book: "+r.offeredBook;
+
+  const status=document.createElement("div");
+  status.innerHTML=statusTag(r.status);
+
+  item.append(heading,info,status);
+
+  if(r.status==="Pending"){
+   const btn=document.createElement("button");
+   btn.className="red";
+   btn.textContent="Cancel Request";
+   btn.onclick=()=>cancelRequest(r.id);
+   item.append(btn);
+  }
+
+  if(r.status==="Accepted"){
+   const btn=document.createElement("button");
+   btn.className="gold";
+   btn.textContent="Mark Exchange Completed";
+   btn.onclick=()=>completeExchange(r.id);
+   item.append(btn);
+  }
+
+  area.append(item);
+ });
+}
+
+// RECEIVED REQUESTS
+function renderReceived(){
+ const area=document.getElementById("receivedRequests");
+ area.innerHTML="";
+
+ if(!logged){
+  area.innerHTML='<div class="empty">Login to view received requests.</div>';
+  return;
+ }
+
+ const mine=requests.filter(r=>
+ r.ownerEmail.toLowerCase()===logged.email.toLowerCase()
+ );
+
+ if(!mine.length){
+  area.innerHTML='<div class="empty">No requests received yet.</div>';
+  return;
+ }
+
+ mine.forEach(r=>{
+  const item=document.createElement("div");
+  item.className="request";
+
+  const heading=document.createElement("h3");
+  heading.textContent=r.title;
+
+  const info=document.createElement("p");
+  info.textContent="Requested by: "+r.requester+
+  " | Offered book: "+r.offeredBook;
+
+  const status=document.createElement("div");
+  status.innerHTML=statusTag(r.status);
+
+  item.append(heading,info,status);
+
+  if(r.status==="Pending"){
+   const accept=document.createElement("button");
+   accept.textContent="Accept";
+   accept.onclick=()=>changeRequest(r.id,"Accepted");
+
+   const reject=document.createElement("button");
+   reject.className="red";
+   reject.textContent="Reject";
+   reject.onclick=()=>changeRequest(r.id,"Rejected");
+
+   item.append(accept,reject);
+  }
+
+  area.append(item);
+ });
+}
+
+// COMPLETED HISTORY
+function renderHistory(){
+ const area=document.getElementById("history");
+ area.innerHTML="";
+
+ const history=requests.filter(r=>r.status==="Completed");
+
+ if(!history.length){
+  area.innerHTML='<div class="empty">No completed exchanges yet.</div>';
+  return;
+ }
+
+ history.forEach(r=>{
+  const item=document.createElement("div");
+  item.className="request";
+  item.textContent=r.title+" exchanged between "+r.owner+" and "+r.requester;
+  area.append(item);
+ });
+}
+
+// DASHBOARD
+function render(){
+ document.getElementById("offerCount").textContent=
+ offers.filter(o=>o.status==="Available").length;
+
+ document.getElementById("requestCount").textContent=requests.length;
+
+ document.getElementById("acceptedCount").textContent=
+ requests.filter(r=>r.status==="Accepted").length;
+
+ document.getElementById("completedCount").textContent=
+ requests.filter(r=>r.status==="Completed").length;
+
+ renderOffers();
+ renderMine();
+ renderReceived();
+ renderHistory();
+}
+
+render();
+
+</script>
+</body>
+</html>
