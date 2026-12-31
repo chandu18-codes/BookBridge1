@@ -224,116 +224,160 @@ render();
 }
 
 
+
 // EXCHANGE MANAGEMENT
 
-function renderExchanges() {
-  const homepageExchanges = loadData("bookbridge_exchanges");
-  const pageRequests = loadData("bb_exchange_requests");
+function safeExchangeText(value) {
+  return String(value ?? "-").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[c]);
+}
 
-  const exchanges = [
-    ...homepageExchanges.map(e => ({...e, source:"home"})),
-    ...pageRequests.map(e => ({...e, source:"page"}))
+function renderExchanges() {
+
+  const homepage = load("bookbridge_exchanges");
+  const requests = load("bb_exchange_requests");
+  const offers = load("bb_exchange_offers");
+
+  const exchangeList = document.getElementById("exchangeList");
+
+  // Combine homepage and dedicated-page requests
+  const records = [
+    ...homepage.filter(x => x && typeof x === "object")
+      .map((x, i) => ({data: x, source: "home", index: i})),
+
+    ...requests.filter(x => x && typeof x === "object")
+      .map((x, i) => ({data: x, source: "request", index: i}))
   ];
 
-  const table = document.getElementById("exchangeTable");
+  document.getElementById("exchanges").textContent = records.length;
 
-  if (!exchanges.length) {
-    table.innerHTML = emptyRow("No exchange requests found.", 4);
+  if (!records.length) {
+    exchangeList.innerHTML = "<p>No exchange requests available.</p>";
     return;
   }
 
-  table.innerHTML = exchanges.map(exchange => `
-    <tr>
-      <td>${escapeHTML(exchange.offeredBook || "Not specified")}</td>
-      <td>${escapeHTML(exchange.requestedBook || exchange.title || "Not specified")}</td>
-      <td><span class="status">${escapeHTML(exchange.status)}</span></td>
-      <td>
-        <button class="approve"
-          onclick="updateExchange('${exchange.source}',${Number(exchange.id)},'Approved')">
-          Approve
-        </button>
-        <button class="reject"
-          onclick="updateExchange('${exchange.source}',${Number(exchange.id)},'Rejected')">
-          Reject
-        </button>
-        <button class="neutral"
-          onclick="updateExchange('${exchange.source}',${Number(exchange.id)},'Completed')">
-          Complete
-        </button>
-      </td>
-    </tr>
-  `).join("");
+  exchangeList.innerHTML = table(
+    ["Offered Book", "Requested Book", "User", "Status", "Action"],
+
+    records.map(({data, source, index}) => {
+
+      const offer = offers.find(o =>
+        String(o.id) === String(data.offerId)
+      );
+
+      const offered =
+        data.offeredBook ||
+        data.bookTitle ||
+        data.title ||
+        (offer && (offer.title || offer.bookTitle)) ||
+        "-";
+
+      const requested =
+        data.requestedBook ||
+        data.requestedTitle ||
+        data.wantedBook ||
+        "-";
+
+      const user =
+        data.email ||
+        data.userName ||
+        data.name ||
+        "-";
+
+      const status = data.status || "Pending";
+
+      return [
+        safeExchangeText(offered),
+        safeExchangeText(requested),
+        safeExchangeText(user),
+        safeExchangeText(status),
+
+        `<button onclick="updateExchange('${source}',${index},'Approved')">Approve</button>
+         <button class="delete" onclick="updateExchange('${source}',${index},'Rejected')">Reject</button>
+         <button class="gold" onclick="updateExchange('${source}',${index},'Completed')">Complete</button>`
+      ];
+    })
+  );
 }
 
-function updateExchange(source, id, status) {
+
+// UPDATE EXCHANGE STATUS
+
+function updateExchange(source, index, status) {
+
+  if (!confirm("Change exchange status to " + status + "?")) {
+    return;
+  }
 
   if (source === "home") {
-    const exchanges = loadData("bookbridge_exchanges");
 
-    const exchange = exchanges.find(e => Number(e.id) === id);
-    if (!exchange) return;
+    const exchanges = load("bookbridge_exchanges");
 
-    exchange.status = status;
+    if (!exchanges[index]) return;
 
-    saveData("bookbridge_exchanges", exchanges);
+    exchanges[index].status = status;
+
+    save("bookbridge_exchanges", exchanges);
 
   } else {
 
-    const requests = loadData("bb_exchange_requests");
-    const offers = loadData("bb_exchange_offers");
+    const requests = load("bb_exchange_requests");
+    const offers = load("bb_exchange_offers");
 
-    const request = requests.find(r => Number(r.id) === id);
+    const request = requests[index];
+
     if (!request) return;
 
-    const offer = offers.find(
-      o => Number(o.id) === Number(request.offerId)
+    if (status === "Approved" && request.status !== "Pending") {
+      alert("Only pending requests can be approved.");
+      return;
+    }
+
+    if (status === "Rejected" && request.status !== "Pending") {
+      alert("Only pending requests can be rejected.");
+      return;
+    }
+
+    if (status === "Completed" &&
+        !["Approved", "Accepted"].includes(request.status)) {
+      alert("Approve the exchange before completing it.");
+      return;
+    }
+
+    request.status = status;
+
+    const offer = offers.find(o =>
+      String(o.id) === String(request.offerId)
     );
 
-    if (status === "Approved") {
-      if (request.status !== "Pending") {
-        alert("This request has already been processed.");
-        return;
+    if (offer) {
+      if (status === "Approved") {
+        offer.status = "Exchange Pending";
       }
 
-      if (!offer || offer.status !== "Available") {
-        alert("This book is no longer available.");
-        return;
+      if (status === "Rejected") {
+        offer.status = "Available";
       }
 
-      request.status = "Accepted";
-      offer.status = "Exchange Pending";
-    }
-
-    if (status === "Rejected") {
-      if (request.status !== "Pending") {
-        alert("Only pending requests can be rejected.");
-        return;
-      }
-
-      request.status = "Rejected";
-    }
-
-    if (status === "Completed") {
-      if (request.status !== "Accepted") {
-        alert("Approve the exchange before completing it.");
-        return;
-      }
-
-      request.status = "Completed";
-
-      if (offer) {
+      if (status === "Completed") {
         offer.status = "Exchanged";
       }
     }
 
-    saveData("bb_exchange_requests", requests);
-    saveData("bb_exchange_offers", offers);
+    save("bb_exchange_requests", requests);
+    save("bb_exchange_offers", offers);
   }
 
-  renderAll();
+  render();
 }
 
 // END EXCHANGE MANAGEMENT
+
 
 
 // REPORTS
