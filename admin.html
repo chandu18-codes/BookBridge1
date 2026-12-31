@@ -223,30 +223,118 @@ save("bb_borrow_requests",data);
 render();
 }
 
+
 // EXCHANGE MANAGEMENT
-function renderExchanges(){
-let data=load("bb_exchange_requests");
-document.getElementById("exchanges").textContent=data.length;
 
-document.getElementById("exchangeList").innerHTML=table(
-["Book","Requester","Offered Book","Status","Action"],
-data.map((r,i)=>[
-r.title||"-",
-r.requester||"-",
-r.offeredBook||"-",
-r.status||"Pending",
-'<button class="delete" onclick="deleteExchange('+i+')">Delete</button>'
-])
-);
+function renderExchanges() {
+  const homepageExchanges = loadData("bookbridge_exchanges");
+  const pageRequests = loadData("bb_exchange_requests");
+
+  const exchanges = [
+    ...homepageExchanges.map(e => ({...e, source:"home"})),
+    ...pageRequests.map(e => ({...e, source:"page"}))
+  ];
+
+  const table = document.getElementById("exchangeTable");
+
+  if (!exchanges.length) {
+    table.innerHTML = emptyRow("No exchange requests found.", 4);
+    return;
+  }
+
+  table.innerHTML = exchanges.map(exchange => `
+    <tr>
+      <td>${escapeHTML(exchange.offeredBook || "Not specified")}</td>
+      <td>${escapeHTML(exchange.requestedBook || exchange.title || "Not specified")}</td>
+      <td><span class="status">${escapeHTML(exchange.status)}</span></td>
+      <td>
+        <button class="approve"
+          onclick="updateExchange('${exchange.source}',${Number(exchange.id)},'Approved')">
+          Approve
+        </button>
+        <button class="reject"
+          onclick="updateExchange('${exchange.source}',${Number(exchange.id)},'Rejected')">
+          Reject
+        </button>
+        <button class="neutral"
+          onclick="updateExchange('${exchange.source}',${Number(exchange.id)},'Completed')">
+          Complete
+        </button>
+      </td>
+    </tr>
+  `).join("");
 }
 
-function deleteExchange(i){
-if(!confirm("Delete this exchange request?"))return;
-let data=load("bb_exchange_requests");
-data.splice(i,1);
-save("bb_exchange_requests",data);
-render();
+function updateExchange(source, id, status) {
+
+  if (source === "home") {
+    const exchanges = loadData("bookbridge_exchanges");
+
+    const exchange = exchanges.find(e => Number(e.id) === id);
+    if (!exchange) return;
+
+    exchange.status = status;
+
+    saveData("bookbridge_exchanges", exchanges);
+
+  } else {
+
+    const requests = loadData("bb_exchange_requests");
+    const offers = loadData("bb_exchange_offers");
+
+    const request = requests.find(r => Number(r.id) === id);
+    if (!request) return;
+
+    const offer = offers.find(
+      o => Number(o.id) === Number(request.offerId)
+    );
+
+    if (status === "Approved") {
+      if (request.status !== "Pending") {
+        alert("This request has already been processed.");
+        return;
+      }
+
+      if (!offer || offer.status !== "Available") {
+        alert("This book is no longer available.");
+        return;
+      }
+
+      request.status = "Accepted";
+      offer.status = "Exchange Pending";
+    }
+
+    if (status === "Rejected") {
+      if (request.status !== "Pending") {
+        alert("Only pending requests can be rejected.");
+        return;
+      }
+
+      request.status = "Rejected";
+    }
+
+    if (status === "Completed") {
+      if (request.status !== "Accepted") {
+        alert("Approve the exchange before completing it.");
+        return;
+      }
+
+      request.status = "Completed";
+
+      if (offer) {
+        offer.status = "Exchanged";
+      }
+    }
+
+    saveData("bb_exchange_requests", requests);
+    saveData("bb_exchange_offers", offers);
+  }
+
+  renderAll();
 }
+
+// END EXCHANGE MANAGEMENT
+
 
 // REPORTS
 function renderReports(){
