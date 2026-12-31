@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookBridge | Account</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#F5F1E8;
+ color:#172B3A;
+}
+header{
+ background:#172B3A;
+ color:white;
+ padding:20px 7%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:25px;color:#D8B779;font-weight:bold}
+header a{color:white;text-decoration:none}
+.container{
+ max-width:480px;
+ margin:45px auto;
+ padding:30px;
+ background:white;
+ border-radius:15px;
+ box-shadow:0 5px 25px #0001;
+}
+h2{text-align:center}
+.subtitle{text-align:center;color:#777;font-size:14px}
+.tabs{display:flex;gap:10px;margin:25px 0}
+.tabs button{flex:1}
+button{
+ border:0;
+ border-radius:7px;
+ padding:12px;
+ cursor:pointer;
+ background:#477A60;
+ color:white;
+ font-weight:bold;
+}
+button.active{background:#172B3A;color:#D8B779}
+form{display:grid;gap:14px}
+input,select{
+ width:100%;
+ padding:12px;
+ border:1px solid #ccc;
+ border-radius:7px;
+ font-size:14px;
+}
+label{font-size:13px;font-weight:bold}
+.field{display:grid;gap:6px}
+.hidden{display:none}
+.message{
+ padding:12px;
+ background:#e6efe8;
+ color:#245b3b;
+ border-radius:7px;
+ font-size:13px;
+ margin:12px 0;
+}
+.error{background:#ffe9e9;color:#a22}
+.profile{
+ text-align:center;
+ padding:20px;
+ background:#F5F1E8;
+ border-radius:10px;
+}
+.profile .avatar{font-size:55px}
+footer{text-align:center;color:#777;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">📚 BookBridge</div>
+ <a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+
+<h2>Welcome to BookBridge</h2>
+<p class="subtitle">Connect, Read, Share and Grow Together.</p>
+
+<div class="tabs">
+ <button id="loginTab" class="active" onclick="showLogin()">Login</button>
+ <button id="registerTab" onclick="showRegister()">Register</button>
+</div>
+
+<div id="message"></div>
+
+<!-- LOGIN -->
+<div id="loginSection">
+ <form id="loginForm">
+  <div class="field">
+   <label>Email Address</label>
+   <input id="loginEmail" type="email" placeholder="Enter email" required>
+  </div>
+  <div class="field">
+   <label>Password</label>
+   <input id="loginPassword" type="password" placeholder="Enter password" required>
+  </div>
+  <button type="submit">Login to Account</button>
+ </form>
+ <p class="subtitle">New to BookBridge? Create an account using Register.</p>
+</div>
+
+<!-- REGISTRATION -->
+<div id="registerSection" class="hidden">
+ <form id="registerForm">
+  <div class="field">
+   <label>Full Name / Institution Name</label>
+   <input id="name" placeholder="Enter your name" required>
+  </div>
+  <div class="field">
+   <label>Email Address</label>
+   <input id="email" type="email" placeholder="Enter email" required>
+  </div>
+  <div class="field">
+   <label>Phone Number</label>
+   <input id="phone" type="tel" placeholder="Enter phone number" required>
+  </div>
+  <div class="field">
+   <label>Account Type</label>
+   <select id="role" required>
+    <option value="">Select account type</option>
+    <option value="Individual">Individual Member / Student</option>
+    <option value="Institution">School / College / Public Library</option>
+    <option value="Donor">Book Donor</option>
+   </select>
+  </div>
+  <div class="field">
+   <label>Password</label>
+   <input id="password" type="password" minlength="6" placeholder="Minimum 6 characters" required>
+  </div>
+  <div class="field">
+   <label>Confirm Password</label>
+   <input id="confirmPassword" type="password" minlength="6" placeholder="Re-enter password" required>
+  </div>
+  <button type="submit">Create Account</button>
+ </form>
+</div>
+
+<!-- PROFILE -->
+<div id="profileSection" class="hidden">
+ <div class="profile">
+  <div class="avatar">👤</div>
+  <h2 id="profileName"></h2>
+  <p id="profileEmail"></p>
+  <p id="profileRole"></p>
+  <p id="profilePhone"></p>
+  <span class="message">Successfully logged in!</span>
+ </div>
+ <button onclick="logout()" style="width:100%;margin-top:15px;background:#9c4141">
+  Logout
+ </button>
+</div>
+
+</div>
+
+<footer>
+ © 2026 BookBridge | Digital Public Library and Book Exchange System
+</footer>
+
+<script>
+const getUsers=()=>{
+ try{return JSON.parse(localStorage.getItem("bb_users"))||[]}
+ catch{return []}
+};
+
+function message(text,error=false){
+ const box=document.getElementById("message");
+ box.textContent=text;
+ box.className=error?"message error":"message";
+}
+
+function showLogin(){
+ document.getElementById("loginSection").classList.remove("hidden");
+ document.getElementById("registerSection").classList.add("hidden");
+ document.getElementById("loginTab").classList.add("active");
+ document.getElementById("registerTab").classList.remove("active");
+ message("");
+}
+
+function showRegister(){
+ document.getElementById("registerSection").classList.remove("hidden");
+ document.getElementById("loginSection").classList.add("hidden");
+ document.getElementById("registerTab").classList.add("active");
+ document.getElementById("loginTab").classList.remove("active");
+ message("");
+}
+
+document.getElementById("registerForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const name=document.getElementById("name").value.trim();
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const phone=document.getElementById("phone").value.trim();
+ const role=document.getElementById("role").value;
+ const password=document.getElementById("password").value;
+ const confirm=document.getElementById("confirmPassword").value;
+
+ if(password!==confirm){
+  message("Passwords do not match!",true);
+  return;
+ }
+
+ let users=getUsers();
+
+ if(users.some(u=>u.email===email)){
+  message("This email is already registered!",true);
+  return;
+ }
+
+ users.push({name,email,phone,role,password});
+ localStorage.setItem("bb_users",JSON.stringify(users));
+
+ this.reset();
+ showLogin();
+ message("Account created successfully! Please login.");
+});
+
+document.getElementById("loginForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ const password=document.getElementById("loginPassword").value;
+
+ const user=getUsers().find(u=>u.email===email&&u.password===password);
+
+ if(!user){
+  message("Invalid email or password!",true);
+  return;
+ }
+
+ localStorage.setItem("bb_current_user",JSON.stringify({
+  name:user.name,
+  email:user.email,
+  phone:user.phone,
+  role:user.role
+ }));
+
+ displayProfile(user);
+});
+
+function displayProfile(user){
+ document.getElementById("loginSection").classList.add("hidden");
+ document.getElementById("registerSection").classList.add("hidden");
+ document.getElementById("loginTab").classList.add("hidden");
+ document.getElementById("registerTab").classList.add("hidden");
+ document.getElementById("profileSection").classList.remove("hidden");
+ document.getElementById("profileName").textContent=user.name;
+ document.getElementById("profileEmail").textContent=user.email;
+ document.getElementById("profileRole").textContent="Account: "+user.role;
+ document.getElementById("profilePhone").textContent=user.phone;
+ message("");
+}
+
+function logout(){
+ localStorage.removeItem("bb_current_user");
+ document.getElementById("profileSection").classList.add("hidden");
+ document.getElementById("loginTab").classList.remove("hidden");
+ document.getElementById("registerTab").classList.remove("hidden");
+ document.getElementById("loginForm").reset();
+ showLogin();
+}
+
+const current=JSON.parse(localStorage.getItem("bb_current_user")||"null");
+if(current)displayProfile(current);
+else showLogin();
+</script>
+</body>
+</html>
