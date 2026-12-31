@@ -1,0 +1,461 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BookBridge | Borrow & Return</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#F5F1E8;color:#172B3A}
+header{background:#172B3A;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:24px;font-weight:bold;color:#D8B779}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+.hero{text-align:center;background:#172B3A;color:white;padding:45px 15px}
+.hero h1{font-size:36px}
+.hero span{color:#D8B779}
+main{max-width:1050px;margin:auto;padding:35px 20px}
+.panel{background:white;padding:22px;border-radius:12px;margin-bottom:25px;box-shadow:0 3px 12px #0001}
+h2{margin-top:0}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field{display:grid;gap:7px}
+.field.full{grid-column:1/-1}
+input,select{padding:12px;border:1px solid #ccc;border-radius:7px;width:100%;font:inherit}
+button{border:0;border-radius:7px;background:#477A60;color:white;padding:11px 15px;cursor:pointer}
+button:hover{opacity:.85}
+button:disabled{opacity:.5;cursor:not-allowed}
+.reject{background:#a34b4b}
+.dark{background:#172B3A}
+.gold{background:#D8B779;color:#172B3A}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:25px}
+.stat{background:white;padding:18px;text-align:center;border-radius:10px}
+.stat strong{display:block;font-size:25px;color:#477A60}
+.stat p{font-size:12px;color:#666}
+.request{border:1px solid #e5e5e5;padding:17px;border-radius:9px;margin:12px 0}
+.request h3{margin:0 0 8px}
+.request p{font-size:13px;color:#666;line-height:1.6;margin:5px 0}
+.tag{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;background:#fff2d7;color:#805d1e}
+.approved{background:#e2f0e5;color:#27643d}
+.rejected{background:#f9e5e5;color:#a33}
+.returned{background:#e4eaf5;color:#34517c}
+.overdue{background:#a33;color:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.notice{background:#fff8e9;border-left:4px solid #D8B779;padding:12px;font-size:13px;color:#66552e;margin:15px 0}
+.hidden{display:none}
+.empty{text-align:center;color:#777;padding:20px}
+footer{background:#172B3A;color:white;text-align:center;padding:25px}
+@media(max-width:650px){
+ .form{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .stats{grid-template-columns:1fr 1fr}
+ .hero h1{font-size:28px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">📚 BookBridge</div>
+<nav>
+<a href="index.html">Home</a>
+<a href="books.html">Books</a>
+<a href="borrow.html">Borrow & Return</a>
+<a href="auth.html">Account</a>
+</nav>
+</header>
+
+<div class="hero">
+<h1>Borrow & <span>Return Books</span></h1>
+<p>Borrow knowledge today and share it with another reader tomorrow.</p>
+</div>
+
+<main>
+
+<div class="stats">
+<div class="stat"><strong id="totalRequests">0</strong><p>Total Requests</p></div>
+<div class="stat"><strong id="pendingCount">0</strong><p>Pending</p></div>
+<div class="stat"><strong id="approvedCount">0</strong><p>Approved</p></div>
+<div class="stat"><strong id="overdueCount">0</strong><p>Overdue</p></div>
+</div>
+
+<!-- BORROW FORM -->
+<div class="panel">
+<h2>📖 Request a Book</h2>
+<p style="color:#777;font-size:14px">Select a book and enter your borrowing details.</p>
+
+<form id="borrowForm" class="form">
+
+<div class="field full">
+<label>Select Book</label>
+<select id="bookSelect" required>
+<option value="">Choose a book</option>
+</select>
+</div>
+
+<div class="field">
+<label>Borrower Name</label>
+<input id="borrowerName" required placeholder="Your name">
+</div>
+
+<div class="field">
+<label>Email Address</label>
+<input id="borrowerEmail" type="email" required placeholder="Your email">
+</div>
+
+<div class="field">
+<label>Borrow Date</label>
+<input id="borrowDate" type="date" required>
+</div>
+
+<div class="field">
+<label>Expected Return Date</label>
+<input id="returnDate" type="date" required>
+</div>
+
+<div class="field full">
+<button type="submit">Submit Borrow Request</button>
+</div>
+
+</form>
+
+<div class="notice">
+Your request will remain pending until it is approved by the library administrator.
+</div>
+</div>
+
+<!-- USER REQUESTS -->
+<div class="panel">
+<h2>📚 My Borrowing History</h2>
+<div id="myRequests"></div>
+</div>
+
+<!-- ADMIN MANAGEMENT -->
+<div class="panel">
+<h2>🛡️ Library Request Management</h2>
+<p style="color:#777;font-size:13px">
+Demonstration administrator controls. In this prototype, these controls are publicly accessible.
+</p>
+<div id="adminRequests"></div>
+</div>
+
+</main>
+
+<footer>
+<h2 style="color:#D8B779">📚 BookBridge</h2>
+<p>Connecting Communities Through Books.</p>
+<p>© 2026 BookBridge</p>
+</footer>
+
+<script>
+
+// SHARED BROWSER DATA
+function load(key,fallback){
+ try{
+  return JSON.parse(localStorage.getItem(key))??fallback;
+ }catch{return fallback}
+}
+
+let books=load("books",[
+ {id:1,title:"The Alchemist",author:"Paulo Coelho",type:"Fiction",donor:"Demo Library",available:true},
+ {id:2,title:"Atomic Habits",author:"James Clear",type:"Education",donor:"Demo Member",available:true},
+ {id:3,title:"Wings of Fire",author:"A.P.J. Abdul Kalam",type:"Biography",donor:"Demo Library",available:true},
+ {id:4,title:"Introduction to Algorithms",author:"Thomas Cormen",type:"Technology",donor:"Demo College",available:true}
+]);
+
+// BORROW REQUESTS
+let requests=load("bb_borrow_requests",[]);
+
+function save(){
+ localStorage.setItem("books",JSON.stringify(books));
+ localStorage.setItem("bb_borrow_requests",JSON.stringify(requests));
+ render();
+}
+
+function currentUser(){
+ try{
+  return JSON.parse(localStorage.getItem("bb_current_user"));
+ }catch{return null}
+}
+
+// FILL BOOK DROPDOWN
+function loadBooks(){
+ const select=document.getElementById("bookSelect");
+ select.innerHTML='<option value="">Choose a book</option>';
+
+ books.filter(b=>b.available).forEach(book=>{
+  const option=document.createElement("option");
+  option.value=book.id;
+  option.textContent=book.title+" - "+book.author;
+  select.append(option);
+ });
+}
+
+// PREFILL REGISTERED USER DETAILS
+const user=currentUser();
+
+if(user){
+ document.getElementById("borrowerName").value=user.name||"";
+ document.getElementById("borrowerEmail").value=user.email||"";
+}
+
+// SET DEFAULT DATE
+const today=new Date();
+const dateString=d=>{
+ const year=d.getFullYear();
+ const month=String(d.getMonth()+1).padStart(2,"0");
+ const day=String(d.getDate()).padStart(2,"0");
+ return year+"-"+month+"-"+day;
+};
+
+document.getElementById("borrowDate").value=dateString(today);
+document.getElementById("borrowDate").min=dateString(today);
+
+const next=new Date(today);
+next.setDate(next.getDate()+14);
+document.getElementById("returnDate").value=dateString(next);
+document.getElementById("returnDate").min=dateString(today);
+
+document.getElementById("borrowDate").addEventListener("change",()=>{
+ document.getElementById("returnDate").min=
+ document.getElementById("borrowDate").value;
+});
+
+// SUBMIT REQUEST
+document.getElementById("borrowForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const id=Number(document.getElementById("bookSelect").value);
+ const book=books.find(b=>b.id===id);
+
+ if(!book||!book.available){
+  alert("This book is not available.");
+  loadBooks();
+  return;
+ }
+
+ const name=document.getElementById("borrowerName").value.trim();
+ const email=document.getElementById("borrowerEmail").value.trim();
+ const borrowDate=document.getElementById("borrowDate").value;
+ const returnDate=document.getElementById("returnDate").value;
+
+ if(returnDate<=borrowDate){
+  alert("Return date must be after the borrowing date.");
+  return;
+ }
+
+ const duplicate=requests.some(r=>
+ r.bookId===id&&
+ r.email.toLowerCase()===email.toLowerCase()&&
+ ["Pending","Approved","Return Requested"].includes(r.status)
+ );
+
+ if(duplicate){
+  alert("You already have an active request for this book.");
+  return;
+ }
+
+ requests.push({
+  requestId:Date.now(),
+  bookId:id,
+  bookTitle:book.title,
+  borrower:name,
+  email:email,
+  borrowDate:borrowDate,
+  returnDate:returnDate,
+  status:"Pending",
+  createdAt:new Date().toISOString()
+ });
+
+ save();
+ e.target.reset();
+
+ if(user){
+  document.getElementById("borrowerName").value=user.name||"";
+  document.getElementById("borrowerEmail").value=user.email||"";
+ }
+
+ document.getElementById("borrowDate").value=dateString(today);
+ document.getElementById("returnDate").value=dateString(next);
+ loadBooks();
+
+ alert("Borrow request submitted successfully!");
+});
+
+// UPDATE REQUEST STATUS
+function updateStatus(requestId,status){
+ const request=requests.find(r=>r.requestId===requestId);
+ if(!request)return;
+
+ const book=books.find(b=>b.id===request.bookId);
+
+ if(status==="Approved"){
+  if(!book||!book.available){
+   alert("This book is no longer available.");
+   return;
+  }
+  book.available=false;
+ }
+
+ if(status==="Rejected"&&request.status==="Approved"&&book){
+  book.available=true;
+ }
+
+ if(status==="Returned"&&book){
+  book.available=true;
+ }
+
+ request.status=status;
+ save();
+}
+
+// RETURN REQUEST
+function requestReturn(requestId){
+ const request=requests.find(r=>r.requestId===requestId);
+ if(!request||request.status!=="Approved")return;
+
+ request.status="Return Requested";
+ save();
+ alert("Return request submitted to the library.");
+}
+
+// OVERDUE CHECK
+function isOverdue(r){
+ return r.status==="Approved"&&r.returnDate<dateString(new Date());
+}
+
+// STATUS DISPLAY
+function badge(r){
+ if(isOverdue(r)){
+  return '<span class="tag overdue">Overdue</span>';
+ }
+ const classes={
+  "Approved":"approved",
+  "Rejected":"rejected",
+  "Returned":"returned",
+  "Return Requested":"tag",
+  "Pending":"tag"
+ };
+ return '<span class="tag '+(classes[r.status]||"")+'">'+r.status+'</span>';
+}
+
+// USER HISTORY
+function renderUser(){
+ const area=document.getElementById("myRequests");
+ area.innerHTML="";
+
+ const email=user?.email?.toLowerCase();
+
+ const own=requests.filter(r=>
+ email?r.email.toLowerCase()===email:true
+ );
+
+ if(!own.length){
+  area.innerHTML='<div class="empty">No borrowing requests yet.</div>';
+  return;
+ }
+
+ own.forEach(r=>{
+  const item=document.createElement("div");
+  item.className="request";
+
+  const title=document.createElement("h3");
+  title.textContent=r.bookTitle;
+
+  const details=document.createElement("p");
+  details.textContent="Borrower: "+r.borrower+
+  " | Borrow date: "+r.borrowDate+
+  " | Return date: "+r.returnDate;
+
+  const status=document.createElement("div");
+  status.innerHTML=badge(r);
+
+  item.append(title,details,status);
+
+  if(r.status==="Approved"){
+   const btn=document.createElement("button");
+   btn.className="gold";
+   btn.textContent="Request Return";
+   btn.onclick=()=>requestReturn(r.requestId);
+   item.append(btn);
+  }
+
+  area.append(item);
+ });
+}
+
+// ADMIN REQUESTS
+function renderAdmin(){
+ const area=document.getElementById("adminRequests");
+ area.innerHTML="";
+
+ if(!requests.length){
+  area.innerHTML='<div class="empty">No requests available.</div>';
+  return;
+ }
+
+ requests.forEach(r=>{
+  const item=document.createElement("div");
+  item.className="request";
+
+  const title=document.createElement("h3");
+  title.textContent=r.bookTitle;
+
+  const details=document.createElement("p");
+  details.textContent="Borrower: "+r.borrower+
+  " | Email: "+r.email+
+  " | Borrow: "+r.borrowDate+
+  " | Return: "+r.returnDate;
+
+  const status=document.createElement("div");
+  status.innerHTML=badge(r);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  if(r.status==="Pending"){
+   const approve=document.createElement("button");
+   approve.textContent="Approve";
+   approve.onclick=()=>updateStatus(r.requestId,"Approved");
+
+   const reject=document.createElement("button");
+   reject.className="reject";
+   reject.textContent="Reject";
+   reject.onclick=()=>updateStatus(r.requestId,"Rejected");
+
+   actions.append(approve,reject);
+  }
+
+  if(r.status==="Return Requested"){
+   const returned=document.createElement("button");
+   returned.textContent="Confirm Return";
+   returned.onclick=()=>updateStatus(r.requestId,"Returned");
+   actions.append(returned);
+  }
+
+  item.append(title,details,status,actions);
+  area.append(item);
+ });
+}
+
+// DASHBOARD
+function render(){
+ document.getElementById("totalRequests").textContent=requests.length;
+ document.getElementById("pendingCount").textContent=
+ requests.filter(r=>r.status==="Pending").length;
+ document.getElementById("approvedCount").textContent=
+ requests.filter(r=>r.status==="Approved").length;
+ document.getElementById("overdueCount").textContent=
+ requests.filter(isOverdue).length;
+
+ renderUser();
+ renderAdmin();
+ loadBooks();
+}
+
+render();
+
+</script>
+</body>
+</html>
