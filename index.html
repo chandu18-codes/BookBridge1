@@ -403,6 +403,7 @@ function save() {
 }
 
 
+
 function renderBooks() {
  const search = document.getElementById("search").value.toLowerCase();
  const category = document.getElementById("category").value;
@@ -425,51 +426,55 @@ function renderBooks() {
   const card = document.createElement("div");
   card.className = "card";
 
-  // Book cover
+  // BOOK COVER
   const cover = document.createElement("div");
   cover.className = "book-cover";
-  cover.style.overflow = "hidden";
 
   const img = document.createElement("img");
-  img.alt = book.title + " book cover";
+  img.alt = book.title + " cover";
   img.style.width = "100%";
   img.style.height = "100%";
   img.style.objectFit = "contain";
 
-  // Show an existing cover if available
+  function showFallback() {
+   cover.textContent = "📖";
+  }
+
   const existingCover = book.coverImage || book.cover || book.image;
 
   if (existingCover) {
    img.src = existingCover;
   } else {
-   // Search Google Books for the cover
-   const query = encodeURIComponent(
-    "intitle:" + book.title + " inauthor:" + book.author
-   );
+   const url =
+    "https://openlibrary.org/search.json?title=" +
+    encodeURIComponent(book.title) +
+    "&author=" +
+    encodeURIComponent(book.author) +
+    "&limit=1";
 
-   fetch("https://www.googleapis.com/books/v1/volumes?q=" + query)
-    .then(response => response.json())
+   fetch(url)
+    .then(response => {
+     if (!response.ok) throw new Error("API error");
+     return response.json();
+    })
     .then(data => {
-     const image =
-      data.items?.[0]?.volumeInfo?.imageLinks?.thumbnail;
+     const coverId = data.docs?.[0]?.cover_i;
 
-     if (image) {
-      img.src = image.replace("http://", "https://");
+     if (coverId) {
+      img.src =
+       "https://covers.openlibrary.org/b/id/" +
+       coverId + "-M.jpg";
      } else {
-      cover.textContent = "📖";
+      showFallback();
      }
     })
-    .catch(() => {
-     cover.textContent = "📖";
-    });
+    .catch(showFallback);
   }
 
-  img.onerror = () => {
-   cover.textContent = "📖";
-  };
-
+  img.onerror = showFallback;
   cover.appendChild(img);
 
+  // BOOK DETAILS
   const title = document.createElement("h3");
   title.textContent = book.title;
 
@@ -488,6 +493,7 @@ function renderBooks() {
    ? "Available"
    : "Currently requested";
 
+  // ACTION BUTTONS
   const actions = document.createElement("div");
   actions.className = "actions";
 
