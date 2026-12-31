@@ -402,71 +402,129 @@ function save() {
  updateDashboard();
 }
 
-function renderBooks() {
- const search=document.getElementById("search").value.toLowerCase();
- const category=document.getElementById("category").value;
- const list=document.getElementById("bookList");
- list.innerHTML="";
 
- const results=books.filter(b=>
+function renderBooks() {
+ const search = document.getElementById("search").value.toLowerCase();
+ const category = document.getElementById("category").value;
+ const list = document.getElementById("bookList");
+
+ list.innerHTML = "";
+
+ const results = books.filter(b =>
   (b.title.toLowerCase().includes(search) ||
    b.author.toLowerCase().includes(search)) &&
-  (!category || b.category===category)
+  (!category || b.category === category)
  );
 
- if(!results.length) {
-  list.textContent="No matching books found.";
+ if (!results.length) {
+  list.textContent = "No matching books found.";
   return;
  }
 
- results.forEach(book=>{
-  const card=document.createElement("div");
-  card.className="card";
+ results.forEach(book => {
+  const card = document.createElement("div");
+  card.className = "card";
 
-  const cover=document.createElement("div");
-  cover.className="book-cover";
-  cover.textContent="📖";
+  // Book cover
+  const cover = document.createElement("div");
+  cover.className = "book-cover";
+  cover.style.overflow = "hidden";
 
-  const title=document.createElement("h3");
-  title.textContent=book.title;
+  const img = document.createElement("img");
+  img.alt = book.title + " book cover";
+  img.style.width = "100%";
+  img.style.height = "100%";
+  img.style.objectFit = "contain";
 
-  const author=document.createElement("p");
-  author.textContent="By "+book.author;
+  // Show an existing cover if available
+  const existingCover = book.coverImage || book.cover || book.image;
 
-  const categoryText=document.createElement("p");
-  categoryText.textContent=book.category;
+  if (existingCover) {
+   img.src = existingCover;
+  } else {
+   // Search Google Books for the cover
+   const query = encodeURIComponent(
+    "intitle:" + book.title + " inauthor:" + book.author
+   );
 
-  const donor=document.createElement("p");
-  donor.textContent="Shared by: "+book.donor;
+   fetch("https://www.googleapis.com/books/v1/volumes?q=" + query)
+    .then(response => response.json())
+    .then(data => {
+     const image =
+      data.items?.[0]?.volumeInfo?.imageLinks?.thumbnail;
 
-  const status=document.createElement("span");
-  status.className="tag";
-  status.textContent=book.available?"Available":"Currently requested";
+     if (image) {
+      img.src = image.replace("http://", "https://");
+     } else {
+      cover.textContent = "📖";
+     }
+    })
+    .catch(() => {
+     cover.textContent = "📖";
+    });
+  }
 
-  const actions=document.createElement("div");
-  actions.className="actions";
+  img.onerror = () => {
+   cover.textContent = "📖";
+  };
 
-  const wish=document.createElement("button");
-  wish.className="small-btn";
-  wish.textContent=wishlist.includes(book.id)?"Saved ❤️":"♡ Wishlist";
-  wish.onclick=()=>toggleWishlist(book.id);
+  cover.appendChild(img);
 
-  const borrow=document.createElement("button");
-  borrow.className="small-btn";
-  borrow.textContent="Borrow";
-  borrow.disabled=!book.available;
-  borrow.onclick=()=>borrowBook(book.id);
+  const title = document.createElement("h3");
+  title.textContent = book.title;
 
-  const exchange=document.createElement("button");
-  exchange.className="small-btn";
-  exchange.textContent="Exchange";
-  exchange.onclick=()=>exchangeBook(book.id);
+  const author = document.createElement("p");
+  author.textContent = "By " + book.author;
 
-  actions.append(wish,borrow,exchange);
-  card.append(cover,title,author,categoryText,donor,status,actions);
+  const categoryText = document.createElement("p");
+  categoryText.textContent = book.category;
+
+  const donor = document.createElement("p");
+  donor.textContent = "Shared by: " + book.donor;
+
+  const status = document.createElement("span");
+  status.className = "tag";
+  status.textContent = book.available
+   ? "Available"
+   : "Currently requested";
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const wish = document.createElement("button");
+  wish.className = "small-btn";
+  wish.textContent = wishlist.includes(book.id)
+   ? "Saved ❤️"
+   : "♡ Wishlist";
+  wish.onclick = () => toggleWishlist(book.id);
+
+  const borrow = document.createElement("button");
+  borrow.className = "small-btn";
+  borrow.textContent = "Borrow";
+  borrow.disabled = !book.available;
+  borrow.onclick = () => borrowBook(book.id);
+
+  const exchange = document.createElement("button");
+  exchange.className = "small-btn";
+  exchange.textContent = "Exchange";
+  exchange.onclick = () => exchangeBook(book.id);
+
+  actions.append(wish, borrow, exchange);
+
+  card.append(
+   cover,
+   title,
+   author,
+   categoryText,
+   donor,
+   status,
+   actions
+  );
+
   list.append(card);
  });
 }
+
 
 function toggleWishlist(id) {
  wishlist=wishlist.includes(id)
