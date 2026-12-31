@@ -7,43 +7,290 @@
 <title>BookBridge | Explore Books</title>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#F5F1E8;color:#172B3A}
-header{background:#172B3A;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.logo{font-size:25px;font-weight:bold;color:#D8B779}
-nav{display:flex;gap:15px;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;font-size:14px}
-nav a:hover{color:#D8B779}
-.hero{background:#172B3A;color:white;text-align:center;padding:55px 15px}
-.hero h1{font-size:38px;margin:10px}
-.hero span{color:#D8B779}
-.hero p{color:#ddd;line-height:1.7}
-main{max-width:1200px;margin:auto;padding:40px 20px}
-.search-area{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:25px}
-input,select{padding:13px;border:1px solid #ccc;border-radius:7px;font-size:14px;width:100%;background:white}
-.summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px}
-.summary p{color:#666;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
-.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px #00000010;display:flex;flex-direction:column}
-.cover{height:180px;background:#e9e1d2;display:flex;align-items:center;justify-content:center;font-size:65px}
-.card-body{padding:17px;display:flex;flex-direction:column;flex:1}
-.card h3{margin:5px 0 8px;font-size:18px}
-.card p{font-size:13px;color:#666;line-height:1.5;margin:5px 0}
-.tag{display:inline-block;background:#e5efe8;color:#477A60;padding:6px 10px;border-radius:20px;font-size:11px;margin:7px 0;width:max-content}
-.unavailable{background:#f8e4e4;color:#a33}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:15px}
-button{background:#477A60;color:white;border:0;padding:10px 13px;border-radius:6px;cursor:pointer}
-button:hover{opacity:.85}
-.secondary{background:#172B3A}
-.favorite{background:#D8B779;color:#172B3A}
-.details{background:white;color:#172B3A;border:1px solid #477A60}
-.empty{grid-column:1/-1;text-align:center;padding:45px;background:white;border-radius:12px}
-dialog{border:0;border-radius:12px;max-width:500px;width:90%;padding:25px;box-shadow:0 10px 40px #0004}
-dialog::backdrop{background:#0009}
-.dialog-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-footer{text-align:center;background:#172B3A;color:white;padding:30px}
-footer p{color:#ccc;font-size:13px}
-@media(max-width:650px){.search-area{grid-template-columns:1fr}.hero h1{font-size:30px}}
+:root {
+ --navy:#172B3A;
+ --cream:#F5F1E8;
+ --green:#477A60;
+ --gold:#D8B779;
+}
+
+* {box-sizing:border-box}
+
+body {
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--cream);
+ color:var(--navy);
+}
+
+header {
+ background:var(--navy);
+ color:white;
+ padding:18px 6%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
+}
+
+.logo {
+ font-size:25px;
+ font-weight:bold;
+ color:var(--gold);
+}
+
+nav {
+ display:flex;
+ gap:15px;
+ flex-wrap:wrap;
+}
+
+nav a {
+ color:white;
+ text-decoration:none;
+ font-size:14px;
+}
+
+nav a:hover {color:var(--gold)}
+
+.hero {
+ background:var(--navy);
+ color:white;
+ text-align:center;
+ padding:55px 15px;
+}
+
+.hero h1 {
+ font-size:38px;
+ margin:10px;
+}
+
+.hero span {color:var(--gold)}
+
+.hero p {
+ color:#ddd;
+ line-height:1.7;
+}
+
+main {
+ max-width:1200px;
+ margin:auto;
+ padding:40px 20px;
+}
+
+.search-area {
+ display:grid;
+ grid-template-columns:2fr 1fr 1fr;
+ gap:12px;
+ margin-bottom:25px;
+}
+
+input,select {
+ padding:13px;
+ border:1px solid #ccc;
+ border-radius:7px;
+ font-size:14px;
+ width:100%;
+ background:white;
+}
+
+.summary {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-bottom:20px;
+}
+
+.summary p {
+ color:#666;
+ font-size:14px;
+}
+
+.grid {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:22px;
+ align-items:stretch;
+}
+
+/* BOOK CARD */
+
+.card {
+ background:white;
+ border-radius:12px;
+ overflow:hidden;
+ box-shadow:0 4px 15px #00000010;
+ display:flex;
+ flex-direction:column;
+ min-width:0;
+ min-height:480px;
+ height:100%;
+}
+
+/* BOOK COVER */
+
+.cover {
+ width:100%;
+ height:220px;
+ min-height:220px;
+ flex:0 0 220px;
+ background:#F5F1E8;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ padding:10px;
+}
+
+.cover img {
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+}
+
+.card-body {
+ padding:17px;
+ display:flex;
+ flex-direction:column;
+ flex:1;
+}
+
+.card h3 {
+ margin:5px 0 8px;
+ font-size:18px;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+}
+
+.card p {
+ font-size:13px;
+ color:#666;
+ line-height:1.5;
+ margin:5px 0;
+ overflow-wrap:anywhere;
+}
+
+.tag {
+ display:inline-block;
+ background:#e5efe8;
+ color:#477A60;
+ padding:6px 10px;
+ border-radius:20px;
+ font-size:11px;
+ margin:7px 0;
+ width:max-content;
+}
+
+.unavailable {
+ background:#f8e4e4;
+ color:#a33;
+}
+
+.actions {
+ display:flex;
+ gap:7px;
+ flex-wrap:wrap;
+ margin-top:auto;
+ padding-top:15px;
+}
+
+button {
+ background:#477A60;
+ color:white;
+ border:0;
+ padding:10px 13px;
+ border-radius:6px;
+ cursor:pointer;
+ font-weight:600;
+}
+
+button:hover {opacity:.85}
+
+.secondary {background:#172B3A}
+
+.favorite {
+ background:#D8B779;
+ color:#172B3A;
+}
+
+.details {
+ background:white;
+ color:#172B3A;
+ border:1px solid #477A60;
+}
+
+.empty {
+ grid-column:1/-1;
+ text-align:center;
+ padding:45px;
+ background:white;
+ border-radius:12px;
+}
+
+dialog {
+ border:0;
+ border-radius:12px;
+ max-width:500px;
+ width:90%;
+ padding:25px;
+ box-shadow:0 10px 40px #0004;
+}
+
+dialog::backdrop {background:#0009}
+
+.dialog-actions {
+ display:flex;
+ gap:10px;
+ margin-top:20px;
+ flex-wrap:wrap;
+}
+
+footer {
+ text-align:center;
+ background:#172B3A;
+ color:white;
+ padding:30px;
+}
+
+footer p {
+ color:#ccc;
+ font-size:13px;
+}
+
+@media(max-width:650px) {
+ .search-area {grid-template-columns:1fr}
+ .hero h1 {font-size:30px}
+}
+
+@media(max-width:450px) {
+ .grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+ }
+
+ .card {
+  min-height:460px;
+ }
+
+ .cover {
+  height:180px;
+  min-height:180px;
+  flex-basis:180px;
+ }
+
+ .card-body {padding:12px}
+
+ .card h3 {font-size:16px}
+
+ button {
+  padding:8px;
+  font-size:11px;
+ }
+}
 </style>
 </head>
 
@@ -71,7 +318,10 @@ footer p{color:#ccc;font-size:13px}
 <h2>Find Your Book</h2>
 
 <div class="search-area">
-<input id="search" placeholder="🔍 Search by title or author..." oninput="renderBooks()">
+
+<input id="search"
+ placeholder="🔍 Search by title or author..."
+ oninput="renderBooks()">
 
 <select id="category" onchange="renderBooks()">
 <option value="">All Categories</option>
@@ -88,6 +338,7 @@ footer p{color:#ccc;font-size:13px}
 <option value="available">Available</option>
 <option value="unavailable">Unavailable</option>
 </select>
+
 </div>
 
 <div class="summary">
@@ -95,6 +346,7 @@ footer p{color:#ccc;font-size:13px}
 <h3>Available Collection</h3>
 <p id="resultCount">Loading books...</p>
 </div>
+
 <select id="sort" style="width:auto" onchange="renderBooks()">
 <option value="default">Sort: Default</option>
 <option value="az">Title: A to Z</option>
@@ -107,16 +359,20 @@ footer p{color:#ccc;font-size:13px}
 </main>
 
 <!-- BOOK DETAILS POPUP -->
+
 <dialog id="bookDialog">
+
 <h2 id="detailTitle"></h2>
 <p id="detailAuthor"></p>
 <p id="detailCategory"></p>
 <p id="detailDonor"></p>
 <p id="detailDescription"></p>
 <p id="detailStatus"></p>
+
 <div class="dialog-actions">
 <button onclick="closeDetails()">Close</button>
 </div>
+
 </dialog>
 
 <footer>
@@ -128,166 +384,285 @@ footer p{color:#ccc;font-size:13px}
 
 <script>
 
-// DEMONSTRATION BOOK COLLECTION
-const demoBooks=[
-{id:101,title:"The Alchemist",author:"Paulo Coelho",type:"Fiction",donor:"Demo Public Library",available:true,description:"An inspiring story about following your dreams and discovering your personal journey."},
-{id:102,title:"Atomic Habits",author:"James Clear",type:"Self Development",donor:"Demo Member",available:true,description:"A practical guide to building good habits and breaking bad ones."},
-{id:103,title:"Wings of Fire",author:"A.P.J. Abdul Kalam",type:"Biography",donor:"Demo Library",available:true,description:"An inspiring autobiography about the life and achievements of Dr. A.P.J. Abdul Kalam."},
-{id:104,title:"Introduction to Algorithms",author:"Thomas Cormen",type:"Technology",donor:"Demo College",available:true,description:"A comprehensive introduction to computer algorithms and problem solving."},
-{id:105,title:"Engineering Mathematics",author:"B.S. Grewal",type:"Education",donor:"Demo Member",available:true,description:"A reference book covering important engineering mathematics concepts."},
-{id:106,title:"The Psychology of Money",author:"Morgan Housel",type:"Self Development",donor:"Demo Library",available:true,description:"Lessons about money, behaviour and financial decision making."},
-{id:107,title:"A Brief History of Time",author:"Stephen Hawking",type:"Science",donor:"Demo Public Library",available:true,description:"An introduction to the universe, time and fundamental scientific ideas."},
-{id:108,title:"Clean Code",author:"Robert C. Martin",type:"Technology",donor:"Demo College",available:true,description:"Principles and practices for writing understandable and maintainable software."}
+// DEMO BOOKS
+
+const demoBooks = [
+{id:101,title:"The Alchemist",author:"Paulo Coelho",category:"Fiction",donor:"Demo Public Library",available:true,description:"An inspiring story about following your dreams."},
+
+{id:102,title:"Atomic Habits",author:"James Clear",category:"Self Development",donor:"Demo Member",available:true,description:"A practical guide to building good habits."},
+
+{id:103,title:"Wings of Fire",author:"A.P.J. Abdul Kalam",category:"Biography",donor:"Demo Library",available:true,description:"An autobiography of Dr. A.P.J. Abdul Kalam."},
+
+{id:104,title:"Introduction to Algorithms",author:"Thomas Cormen",category:"Technology",donor:"Demo College",available:true,description:"A comprehensive introduction to computer algorithms."},
+
+{id:105,title:"Engineering Mathematics",author:"B.S. Grewal",category:"Education",donor:"Demo Member",available:true,description:"A reference book covering engineering mathematics."},
+
+{id:106,title:"The Psychology of Money",author:"Morgan Housel",category:"Self Development",donor:"Demo Library",available:true,description:"Lessons about money and financial behaviour."},
+
+{id:107,title:"A Brief History of Time",author:"Stephen Hawking",category:"Science",donor:"Demo Public Library",available:true,description:"An introduction to the universe and time."},
+
+{id:108,title:"Clean Code",author:"Robert C. Martin",category:"Technology",donor:"Demo College",available:true,description:"Principles for writing maintainable software."}
 ];
 
-// READ EXISTING BOOK DATA FROM BROWSER
-function load(key,fallback){
- try{
+// LOAD SHARED DATA
+
+function load(key,fallback) {
+ try {
   const value=JSON.parse(localStorage.getItem(key));
-  return value??fallback;
- }catch{return fallback}
+  return value ?? fallback;
+ } catch {
+  return fallback;
+ }
 }
 
-let books=load("books",demoBooks);
+let books=load("bookbridge_books",demoBooks);
 
-// Support the category field used by the earlier prototype
 books=books.map(b=>({
  ...b,
- type:b.type||b.category||"Education",
+ category:b.category||b.type||"Education",
+ donor:b.donor||"Community Member",
+ available:b.available!==false,
  description:b.description||"Explore this book and discover new knowledge."
 }));
 
-let wishlist=load("wishlist",[]);
+let wishlist=load("bookbridge_wishlist",[]);
 
-function saveBooks(){
- localStorage.setItem("books",JSON.stringify(books));
+// SAVE DATA
+
+function saveBooks() {
+ localStorage.setItem("bookbridge_books",JSON.stringify(books));
 }
 
-function renderBooks(){
-
-const search=document.getElementById("search").value.toLowerCase().trim();
-const category=document.getElementById("category").value;
-const availability=document.getElementById("availability").value;
-const sort=document.getElementById("sort").value;
-
-let results=books.filter(b=>{
-
-const matchesSearch=
- b.title.toLowerCase().includes(search)||
- b.author.toLowerCase().includes(search);
-
-const matchesCategory=!category||b.type===category;
-
-const matchesAvailability=
- !availability||
- (availability==="available"&&b.available)||
- (availability==="unavailable"&&!b.available);
-
-return matchesSearch&&matchesCategory&&matchesAvailability;
-
-});
-
-if(sort==="az")results.sort((a,b)=>a.title.localeCompare(b.title));
-if(sort==="za")results.sort((a,b)=>b.title.localeCompare(a.title));
-
-document.getElementById("resultCount").textContent=
- results.length+" books found";
-
-const grid=document.getElementById("bookGrid");
-grid.replaceChildren();
-
-if(!results.length){
-const empty=document.createElement("div");
-empty.className="empty";
-empty.innerHTML="<h2>📚 No books found</h2><p>Try another search or category.</p>";
-grid.append(empty);
-return;
+function saveWishlist() {
+ localStorage.setItem("bookbridge_wishlist",JSON.stringify(wishlist));
 }
 
-results.forEach(book=>{
+// BOOK COVER
 
-const card=document.createElement("div");
-card.className="card";
+function loadCover(book,cover) {
 
-const cover=document.createElement("div");
-cover.className="cover";
-cover.textContent="📖";
+ const img=document.createElement("img");
 
-const body=document.createElement("div");
-body.className="card-body";
+ img.alt=book.title+" book cover";
+ img.loading="lazy";
 
-const title=document.createElement("h3");
-title.textContent=book.title;
+ function fallback() {
+  img.remove();
+  cover.textContent="📖";
+ }
 
-const author=document.createElement("p");
-author.textContent="Author: "+book.author;
+ img.onerror=fallback;
 
-const categoryText=document.createElement("p");
-categoryText.textContent="Category: "+book.type;
+ const existing=book.coverImage||book.cover||book.image;
 
-const donor=document.createElement("p");
-donor.textContent="Source: "+book.donor;
+ if(existing) {
+  img.src=existing;
+ } else {
 
-const status=document.createElement("span");
-status.className=book.available?"tag":"tag unavailable";
-status.textContent=book.available?"Available":"Unavailable";
+  const url=
+   "https://openlibrary.org/search.json?title="+
+   encodeURIComponent(book.title)+
+   "&author="+
+   encodeURIComponent(book.author)+
+   "&limit=1";
 
-const actions=document.createElement("div");
-actions.className="actions";
+  fetch(url)
+   .then(response=>{
+    if(!response.ok) throw new Error("API error");
+    return response.json();
+   })
+   .then(data=>{
 
-const details=document.createElement("button");
-details.className="details";
-details.textContent="View Details";
-details.onclick=()=>showDetails(book.id);
+    const coverId=data.docs?.[0]?.cover_i;
 
-const wish=document.createElement("button");
-wish.className="favorite";
-wish.textContent=wishlist.includes(book.id)?"♥ Saved":"♡ Wishlist";
-wish.onclick=()=>toggleWishlist(book.id);
+    if(coverId) {
+     img.src=
+      "https://covers.openlibrary.org/b/id/"+
+      coverId+"-M.jpg";
+    } else {
+     fallback();
+    }
 
-actions.append(details,wish);
-body.append(title,author,categoryText,donor,status,actions);
-card.append(cover,body);
-grid.append(card);
+   })
+   .catch(fallback);
+ }
 
-});
+ cover.appendChild(img);
 }
 
-function toggleWishlist(id){
+// RENDER BOOKS
 
-wishlist=wishlist.includes(id)
-?wishlist.filter(x=>x!==id)
-:[...wishlist,id];
+function renderBooks() {
 
-localStorage.setItem("wishlist",JSON.stringify(wishlist));
-renderBooks();
-alert("Wishlist updated!");
+ const search=document.getElementById("search").value.toLowerCase().trim();
+ const category=document.getElementById("category").value;
+ const availability=document.getElementById("availability").value;
+ const sort=document.getElementById("sort").value;
+
+ let results=books.filter(b=>{
+
+  const matchesSearch=
+   b.title.toLowerCase().includes(search)||
+   b.author.toLowerCase().includes(search);
+
+  const matchesCategory=
+   !category||b.category===category;
+
+  const matchesAvailability=
+   !availability||
+   (availability==="available"&&b.available)||
+   (availability==="unavailable"&&!b.available);
+
+  return matchesSearch&&matchesCategory&&matchesAvailability;
+
+ });
+
+ if(sort==="az") {
+  results.sort((a,b)=>a.title.localeCompare(b.title));
+ }
+
+ if(sort==="za") {
+  results.sort((a,b)=>b.title.localeCompare(a.title));
+ }
+
+ document.getElementById("resultCount").textContent=
+  results.length+" books found";
+
+ const grid=document.getElementById("bookGrid");
+ grid.replaceChildren();
+
+ if(!results.length) {
+
+  const empty=document.createElement("div");
+  empty.className="empty";
+
+  const heading=document.createElement("h2");
+  heading.textContent="📚 No books found";
+
+  const message=document.createElement("p");
+  message.textContent="Try another search or category.";
+
+  empty.append(heading,message);
+  grid.append(empty);
+  return;
+ }
+
+ results.forEach(book=>{
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  // COVER
+
+  const cover=document.createElement("div");
+  cover.className="cover";
+
+  loadCover(book,cover);
+
+  // DETAILS
+
+  const body=document.createElement("div");
+  body.className="card-body";
+
+  const title=document.createElement("h3");
+  title.textContent=book.title;
+
+  const author=document.createElement("p");
+  author.textContent="Author: "+book.author;
+
+  const categoryText=document.createElement("p");
+  categoryText.textContent="Category: "+book.category;
+
+  const donor=document.createElement("p");
+  donor.textContent="Source: "+book.donor;
+
+  const status=document.createElement("span");
+  status.className=book.available?"tag":"tag unavailable";
+  status.textContent=book.available?"Available":"Unavailable";
+
+  // ACTIONS
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const details=document.createElement("button");
+  details.className="details";
+  details.textContent="View Details";
+  details.onclick=()=>showDetails(book.id);
+
+  const wish=document.createElement("button");
+  wish.className="favorite";
+  wish.textContent=wishlist.includes(book.id)?"♥ Saved":"♡ Wishlist";
+  wish.onclick=()=>toggleWishlist(book.id);
+
+  actions.append(details,wish);
+
+  body.append(
+   title,
+   author,
+   categoryText,
+   donor,
+   status,
+   actions
+  );
+
+  card.append(cover,body);
+  grid.append(card);
+
+ });
 
 }
 
-function showDetails(id){
+// WISHLIST
 
-const book=books.find(b=>b.id===id);
-if(!book)return;
+function toggleWishlist(id) {
 
-document.getElementById("detailTitle").textContent=book.title;
-document.getElementById("detailAuthor").textContent="Author: "+book.author;
-document.getElementById("detailCategory").textContent="Category: "+book.type;
-document.getElementById("detailDonor").textContent="Listed by: "+book.donor;
-document.getElementById("detailDescription").textContent=book.description;
-document.getElementById("detailStatus").textContent=
- book.available?"Status: Available":"Status: Currently unavailable";
+ wishlist=wishlist.includes(id)
+  ?wishlist.filter(x=>x!==id)
+  :[...wishlist,id];
 
-document.getElementById("bookDialog").showModal();
+ saveWishlist();
+ renderBooks();
 
 }
 
-function closeDetails(){
-document.getElementById("bookDialog").close();
+// BOOK DETAILS
+
+function showDetails(id) {
+
+ const book=books.find(b=>b.id===id);
+ if(!book)return;
+
+ document.getElementById("detailTitle").textContent=book.title;
+
+ document.getElementById("detailAuthor").textContent=
+  "Author: "+book.author;
+
+ document.getElementById("detailCategory").textContent=
+  "Category: "+book.category;
+
+ document.getElementById("detailDonor").textContent=
+  "Listed by: "+book.donor;
+
+ document.getElementById("detailDescription").textContent=
+  book.description;
+
+ document.getElementById("detailStatus").textContent=
+  book.available?"Status: Available":"Status: Currently unavailable";
+
+ document.getElementById("bookDialog").showModal();
+
 }
+
+function closeDetails() {
+ document.getElementById("bookDialog").close();
+}
+
+// INITIALIZE
 
 renderBooks();
 
 </script>
+
 </body>
 </html>
