@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookBridge | Explore Books</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#F5F1E8;color:#172B3A}
+header{background:#172B3A;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:bold;color:#D8B779}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:#D8B779}
+.hero{background:#172B3A;color:white;text-align:center;padding:55px 15px}
+.hero h1{font-size:38px;margin:10px}
+.hero span{color:#D8B779}
+.hero p{color:#ddd;line-height:1.7}
+main{max-width:1200px;margin:auto;padding:40px 20px}
+.search-area{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:25px}
+input,select{padding:13px;border:1px solid #ccc;border-radius:7px;font-size:14px;width:100%;background:white}
+.summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.summary p{color:#666;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px #00000010;display:flex;flex-direction:column}
+.cover{height:180px;background:#e9e1d2;display:flex;align-items:center;justify-content:center;font-size:65px}
+.card-body{padding:17px;display:flex;flex-direction:column;flex:1}
+.card h3{margin:5px 0 8px;font-size:18px}
+.card p{font-size:13px;color:#666;line-height:1.5;margin:5px 0}
+.tag{display:inline-block;background:#e5efe8;color:#477A60;padding:6px 10px;border-radius:20px;font-size:11px;margin:7px 0;width:max-content}
+.unavailable{background:#f8e4e4;color:#a33}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:15px}
+button{background:#477A60;color:white;border:0;padding:10px 13px;border-radius:6px;cursor:pointer}
+button:hover{opacity:.85}
+.secondary{background:#172B3A}
+.favorite{background:#D8B779;color:#172B3A}
+.details{background:white;color:#172B3A;border:1px solid #477A60}
+.empty{grid-column:1/-1;text-align:center;padding:45px;background:white;border-radius:12px}
+dialog{border:0;border-radius:12px;max-width:500px;width:90%;padding:25px;box-shadow:0 10px 40px #0004}
+dialog::backdrop{background:#0009}
+.dialog-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+footer{text-align:center;background:#172B3A;color:white;padding:30px}
+footer p{color:#ccc;font-size:13px}
+@media(max-width:650px){.search-area{grid-template-columns:1fr}.hero h1{font-size:30px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">📚 BookBridge</div>
+<nav>
+<a href="index.html">Home</a>
+<a href="books.html">Explore Books</a>
+<a href="auth.html">Login / Register</a>
+<a href="index.html#donate">Donate</a>
+</nav>
+</header>
+
+<div class="hero">
+<h1>Explore Our <span>Book Collection</span></h1>
+<p>Discover knowledge, explore new stories and find your next favourite book.</p>
+</div>
+
+<main>
+
+<h2>Find Your Book</h2>
+
+<div class="search-area">
+<input id="search" placeholder="🔍 Search by title or author..." oninput="renderBooks()">
+
+<select id="category" onchange="renderBooks()">
+<option value="">All Categories</option>
+<option>Fiction</option>
+<option>Education</option>
+<option>Technology</option>
+<option>Biography</option>
+<option>Science</option>
+<option>Self Development</option>
+</select>
+
+<select id="availability" onchange="renderBooks()">
+<option value="">All Books</option>
+<option value="available">Available</option>
+<option value="unavailable">Unavailable</option>
+</select>
+</div>
+
+<div class="summary">
+<div>
+<h3>Available Collection</h3>
+<p id="resultCount">Loading books...</p>
+</div>
+<select id="sort" style="width:auto" onchange="renderBooks()">
+<option value="default">Sort: Default</option>
+<option value="az">Title: A to Z</option>
+<option value="za">Title: Z to A</option>
+</select>
+</div>
+
+<div class="grid" id="bookGrid"></div>
+
+</main>
+
+<!-- BOOK DETAILS POPUP -->
+<dialog id="bookDialog">
+<h2 id="detailTitle"></h2>
+<p id="detailAuthor"></p>
+<p id="detailCategory"></p>
+<p id="detailDonor"></p>
+<p id="detailDescription"></p>
+<p id="detailStatus"></p>
+<div class="dialog-actions">
+<button onclick="closeDetails()">Close</button>
+</div>
+</dialog>
+
+<footer>
+<h2 style="color:#D8B779">📚 BookBridge</h2>
+<p>Connecting Communities Through Books.</p>
+<p>Digital Public Library and Book Exchange System</p>
+<p>© 2026 BookBridge</p>
+</footer>
+
+<script>
+
+// DEMONSTRATION BOOK COLLECTION
+const demoBooks=[
+{id:101,title:"The Alchemist",author:"Paulo Coelho",type:"Fiction",donor:"Demo Public Library",available:true,description:"An inspiring story about following your dreams and discovering your personal journey."},
+{id:102,title:"Atomic Habits",author:"James Clear",type:"Self Development",donor:"Demo Member",available:true,description:"A practical guide to building good habits and breaking bad ones."},
+{id:103,title:"Wings of Fire",author:"A.P.J. Abdul Kalam",type:"Biography",donor:"Demo Library",available:true,description:"An inspiring autobiography about the life and achievements of Dr. A.P.J. Abdul Kalam."},
+{id:104,title:"Introduction to Algorithms",author:"Thomas Cormen",type:"Technology",donor:"Demo College",available:true,description:"A comprehensive introduction to computer algorithms and problem solving."},
+{id:105,title:"Engineering Mathematics",author:"B.S. Grewal",type:"Education",donor:"Demo Member",available:true,description:"A reference book covering important engineering mathematics concepts."},
+{id:106,title:"The Psychology of Money",author:"Morgan Housel",type:"Self Development",donor:"Demo Library",available:true,description:"Lessons about money, behaviour and financial decision making."},
+{id:107,title:"A Brief History of Time",author:"Stephen Hawking",type:"Science",donor:"Demo Public Library",available:true,description:"An introduction to the universe, time and fundamental scientific ideas."},
+{id:108,title:"Clean Code",author:"Robert C. Martin",type:"Technology",donor:"Demo College",available:true,description:"Principles and practices for writing understandable and maintainable software."}
+];
+
+// READ EXISTING BOOK DATA FROM BROWSER
+function load(key,fallback){
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  return value??fallback;
+ }catch{return fallback}
+}
+
+let books=load("books",demoBooks);
+
+// Support the category field used by the earlier prototype
+books=books.map(b=>({
+ ...b,
+ type:b.type||b.category||"Education",
+ description:b.description||"Explore this book and discover new knowledge."
+}));
+
+let wishlist=load("wishlist",[]);
+
+function saveBooks(){
+ localStorage.setItem("books",JSON.stringify(books));
+}
+
+function renderBooks(){
+
+const search=document.getElementById("search").value.toLowerCase().trim();
+const category=document.getElementById("category").value;
+const availability=document.getElementById("availability").value;
+const sort=document.getElementById("sort").value;
+
+let results=books.filter(b=>{
+
+const matchesSearch=
+ b.title.toLowerCase().includes(search)||
+ b.author.toLowerCase().includes(search);
+
+const matchesCategory=!category||b.type===category;
+
+const matchesAvailability=
+ !availability||
+ (availability==="available"&&b.available)||
+ (availability==="unavailable"&&!b.available);
+
+return matchesSearch&&matchesCategory&&matchesAvailability;
+
+});
+
+if(sort==="az")results.sort((a,b)=>a.title.localeCompare(b.title));
+if(sort==="za")results.sort((a,b)=>b.title.localeCompare(a.title));
+
+document.getElementById("resultCount").textContent=
+ results.length+" books found";
+
+const grid=document.getElementById("bookGrid");
+grid.replaceChildren();
+
+if(!results.length){
+const empty=document.createElement("div");
+empty.className="empty";
+empty.innerHTML="<h2>📚 No books found</h2><p>Try another search or category.</p>";
+grid.append(empty);
+return;
+}
+
+results.forEach(book=>{
+
+const card=document.createElement("div");
+card.className="card";
+
+const cover=document.createElement("div");
+cover.className="cover";
+cover.textContent="📖";
+
+const body=document.createElement("div");
+body.className="card-body";
+
+const title=document.createElement("h3");
+title.textContent=book.title;
+
+const author=document.createElement("p");
+author.textContent="Author: "+book.author;
+
+const categoryText=document.createElement("p");
+categoryText.textContent="Category: "+book.type;
+
+const donor=document.createElement("p");
+donor.textContent="Source: "+book.donor;
+
+const status=document.createElement("span");
+status.className=book.available?"tag":"tag unavailable";
+status.textContent=book.available?"Available":"Unavailable";
+
+const actions=document.createElement("div");
+actions.className="actions";
+
+const details=document.createElement("button");
+details.className="details";
+details.textContent="View Details";
+details.onclick=()=>showDetails(book.id);
+
+const wish=document.createElement("button");
+wish.className="favorite";
+wish.textContent=wishlist.includes(book.id)?"♥ Saved":"♡ Wishlist";
+wish.onclick=()=>toggleWishlist(book.id);
+
+actions.append(details,wish);
+body.append(title,author,categoryText,donor,status,actions);
+card.append(cover,body);
+grid.append(card);
+
+});
+}
+
+function toggleWishlist(id){
+
+wishlist=wishlist.includes(id)
+?wishlist.filter(x=>x!==id)
+:[...wishlist,id];
+
+localStorage.setItem("wishlist",JSON.stringify(wishlist));
+renderBooks();
+alert("Wishlist updated!");
+
+}
+
+function showDetails(id){
+
+const book=books.find(b=>b.id===id);
+if(!book)return;
+
+document.getElementById("detailTitle").textContent=book.title;
+document.getElementById("detailAuthor").textContent="Author: "+book.author;
+document.getElementById("detailCategory").textContent="Category: "+book.type;
+document.getElementById("detailDonor").textContent="Listed by: "+book.donor;
+document.getElementById("detailDescription").textContent=book.description;
+document.getElementById("detailStatus").textContent=
+ book.available?"Status: Available":"Status: Currently unavailable";
+
+document.getElementById("bookDialog").showModal();
+
+}
+
+function closeDetails(){
+document.getElementById("bookDialog").close();
+}
+
+renderBooks();
+
+</script>
+</body>
+</html>
