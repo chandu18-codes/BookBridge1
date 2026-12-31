@@ -5,56 +5,239 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BookBridge | Book Exchange</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#F5F1E8;color:#172B3A}
-header{background:#172B3A;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#F5F1E8;
+ color:#172B3A;
+}
+
+header{
+ background:#172B3A;
+ color:white;
+ padding:18px 6%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
+}
+
 .logo{font-size:24px;font-weight:bold;color:#D8B779}
+
 nav{display:flex;gap:15px;flex-wrap:wrap}
 nav a{color:white;text-decoration:none;font-size:14px}
-.hero{text-align:center;background:#172B3A;color:white;padding:48px 15px}
+
+.hero{
+ text-align:center;
+ background:#172B3A;
+ color:white;
+ padding:48px 15px;
+}
+
 .hero h1{font-size:36px}
 .hero span{color:#D8B779}
+
 main{max-width:1100px;margin:auto;padding:35px 20px}
-.panel{background:white;padding:22px;border-radius:12px;margin-bottom:25px;box-shadow:0 3px 12px #0001}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.panel{
+ background:white;
+ padding:22px;
+ border-radius:12px;
+ margin-bottom:25px;
+ box-shadow:0 3px 12px #0001;
+}
+
+.form{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:14px;
+}
+
 .field{display:grid;gap:7px}
 .full{grid-column:1/-1}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:7px;font:inherit}
+
+input,select,textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid #ccc;
+ border-radius:7px;
+ font:inherit;
+}
+
 textarea{resize:vertical;min-height:75px}
-button{border:0;border-radius:7px;background:#477A60;color:white;padding:11px 15px;cursor:pointer}
+
+button{
+ border:0;
+ border-radius:7px;
+ background:#477A60;
+ color:white;
+ padding:11px 15px;
+ cursor:pointer;
+}
+
 button:hover{opacity:.85}
 .dark{background:#172B3A}
 .gold{background:#D8B779;color:#172B3A}
 .red{background:#a34b4b}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:25px}
-.stat{background:white;padding:18px;text-align:center;border-radius:10px}
-.stat strong{font-size:25px;color:#477A60;display:block}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:12px;
+ margin-bottom:25px;
+}
+
+.stat{
+ background:white;
+ padding:18px;
+ text-align:center;
+ border-radius:10px;
+}
+
+.stat strong{
+ font-size:25px;
+ color:#477A60;
+ display:block;
+}
+
 .stat p{font-size:12px;color:#666}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:white;border-radius:11px;overflow:hidden;box-shadow:0 3px 12px #0001}
-.cover{height:130px;background:#e9e1d2;display:grid;place-items:center;font-size:55px}
-.cardbody{padding:16px}
-.card h3{margin:5px 0}
-.card p{font-size:13px;color:#666;line-height:1.5}
-.tag{display:inline-block;background:#fff1d5;color:#805d1e;padding:6px 10px;border-radius:20px;font-size:11px}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:20px;
+ align-items:stretch;
+}
+
+/* BOOK CARD */
+.card{
+ background:white;
+ border-radius:11px;
+ overflow:hidden;
+ box-shadow:0 3px 12px #0001;
+ display:flex;
+ flex-direction:column;
+ min-height:440px;
+}
+
+/* BOOK COVER */
+.cover{
+ height:220px;
+ width:100%;
+ background:#e9e1d2;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ padding:12px;
+ flex-shrink:0;
+}
+
+.cover img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ display:block;
+}
+
+.cover-placeholder{
+ font-size:65px;
+}
+
+/* CARD DETAILS */
+.cardbody{
+ padding:16px;
+ display:flex;
+ flex-direction:column;
+ flex:1;
+}
+
+.card h3{
+ margin:5px 0 10px;
+ line-height:1.4;
+}
+
+.card p{
+ font-size:13px;
+ color:#666;
+ line-height:1.5;
+ margin:5px 0;
+}
+
+.cardbody button{
+ margin-top:auto;
+ align-self:flex-start;
+}
+
+.tag{
+ display:inline-block;
+ background:#fff1d5;
+ color:#805d1e;
+ padding:6px 10px;
+ border-radius:20px;
+ font-size:11px;
+}
+
 .accepted{background:#e2f0e5;color:#27643d}
 .rejected{background:#f9e5e5;color:#a33}
 .completed{background:#e4eaf5;color:#34517c}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.request{padding:15px;border:1px solid #eee;border-radius:9px;margin:12px 0}
-.request p{font-size:13px;color:#666;line-height:1.5}
-.empty{text-align:center;padding:25px;color:#777}
-.notice{background:#fff8e9;padding:12px;border-left:4px solid #D8B779;font-size:13px;color:#66552e}
-footer{text-align:center;background:#172B3A;color:white;padding:25px}
+
+.actions{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-top:12px;
+}
+
+.request{
+ padding:15px;
+ border:1px solid #eee;
+ border-radius:9px;
+ margin:12px 0;
+}
+
+.request p{
+ font-size:13px;
+ color:#666;
+ line-height:1.5;
+}
+
+.empty{
+ text-align:center;
+ padding:25px;
+ color:#777;
+}
+
+.notice{
+ background:#fff8e9;
+ padding:12px;
+ border-left:4px solid #D8B779;
+ font-size:13px;
+ color:#66552e;
+}
+
+footer{
+ text-align:center;
+ background:#172B3A;
+ color:white;
+ padding:25px;
+}
+
 @media(max-width:650px){
-.form{grid-template-columns:1fr}
-.full{grid-column:auto}
-.stats{grid-template-columns:1fr 1fr}
-.hero h1{font-size:28px}
+ .form{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .stats{grid-template-columns:1fr 1fr}
+ .hero h1{font-size:28px}
+ .cover{height:200px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -82,10 +265,11 @@ footer{text-align:center;background:#172B3A;color:white;padding:25px}
 <div class="stat"><strong id="completedCount">0</strong><p>Completed</p></div>
 </div>
 
-<!-- OFFER BOOK -->
 <div class="panel">
 <h2>📖 Offer Your Book</h2>
-<p style="color:#777;font-size:14px">Add a book that you are willing to exchange with another reader.</p>
+<p style="color:#777;font-size:14px">
+Add a book that you are willing to exchange with another reader.
+</p>
 
 <form id="offerForm" class="form">
 
@@ -147,31 +331,30 @@ footer{text-align:center;background:#172B3A;color:white;padding:25px}
 <div class="field full">
 <button type="submit">Publish Exchange Offer</button>
 </div>
+
 </form>
 
-<div class="notice">Please offer only books that you own and are willing to exchange.</div>
+<div class="notice">
+Please offer only books that you own and are willing to exchange.
+</div>
 </div>
 
-<!-- AVAILABLE OFFERS -->
 <div class="panel">
 <h2>🔍 Available Exchange Offers</h2>
 <input id="search" placeholder="Search books or authors..." oninput="render()">
 <div class="grid" id="offers"></div>
 </div>
 
-<!-- MY REQUESTS -->
 <div class="panel">
 <h2>📩 My Exchange Requests</h2>
 <div id="myRequests"></div>
 </div>
 
-<!-- RECEIVED REQUESTS -->
 <div class="panel">
 <h2>📬 Requests Received</h2>
 <div id="receivedRequests"></div>
 </div>
 
-<!-- EXCHANGE HISTORY -->
 <div class="panel">
 <h2>📚 Exchange History</h2>
 <div id="history"></div>
@@ -187,7 +370,6 @@ footer{text-align:center;background:#172B3A;color:white;padding:25px}
 
 <script>
 
-// LOCAL DEMONSTRATION STORAGE
 function load(key,fallback){
  try{return JSON.parse(localStorage.getItem(key))??fallback}
  catch{return fallback}
@@ -219,6 +401,50 @@ if(logged){
  document.getElementById("ownerEmail").value=logged.email||"";
 }
 
+// LOAD BOOK COVER FROM OPEN LIBRARY
+async function loadCover(book,cover){
+
+ const placeholder=()=>{
+  cover.innerHTML='<div class="cover-placeholder">📖</div>';
+ };
+
+ placeholder();
+
+ try{
+  if(book.coverImage||book.cover||book.image){
+   const image=document.createElement("img");
+   image.src=book.coverImage||book.cover||book.image;
+   image.alt="Cover of "+book.title;
+   image.onerror=placeholder;
+   cover.innerHTML="";
+   cover.appendChild(image);
+   return;
+  }
+
+  const query=encodeURIComponent(book.title+" "+(book.author||""));
+  const response=await fetch(
+   "https://openlibrary.org/search.json?q="+query+"&limit=1"
+  );
+
+  if(!response.ok)throw new Error("Cover search failed");
+
+  const data=await response.json();
+  const coverId=data.docs?.[0]?.cover_i;
+
+  if(coverId){
+   const image=document.createElement("img");
+   image.src="https://covers.openlibrary.org/b/id/"+coverId+"-M.jpg";
+   image.alt="Cover of "+book.title;
+   image.onerror=placeholder;
+   cover.innerHTML="";
+   cover.appendChild(image);
+  }
+
+ }catch(error){
+  placeholder();
+ }
+}
+
 // PUBLISH OFFER
 document.getElementById("offerForm").addEventListener("submit",e=>{
  e.preventDefault();
@@ -226,24 +452,24 @@ document.getElementById("offerForm").addEventListener("submit",e=>{
  const email=document.getElementById("ownerEmail").value.trim().toLowerCase();
 
  offers.push({
- id:Date.now(),
- title:document.getElementById("bookTitle").value.trim(),
- author:document.getElementById("author").value.trim(),
- category:document.getElementById("category").value,
- condition:document.getElementById("condition").value,
- owner:document.getElementById("owner").value.trim(),
- email:email,
- wanted:document.getElementById("wanted").value.trim(),
- description:document.getElementById("description").value.trim(),
- status:"Available"
+  id:Date.now(),
+  title:document.getElementById("bookTitle").value.trim(),
+  author:document.getElementById("author").value.trim(),
+  category:document.getElementById("category").value,
+  condition:document.getElementById("condition").value,
+  owner:document.getElementById("owner").value.trim(),
+  email:email,
+  wanted:document.getElementById("wanted").value.trim(),
+  description:document.getElementById("description").value.trim(),
+  status:"Available"
  });
 
  save();
  e.target.reset();
 
  if(logged){
- document.getElementById("owner").value=logged.name||"";
- document.getElementById("ownerEmail").value=logged.email||"";
+  document.getElementById("owner").value=logged.name||"";
+  document.getElementById("ownerEmail").value=logged.email||"";
  }
 
  alert("Your exchange offer has been published!");
@@ -268,9 +494,9 @@ function requestExchange(id){
  }
 
  const duplicate=requests.some(r=>
- r.offerId===id&&
- r.requesterEmail.toLowerCase()===email&&
- ["Pending","Accepted"].includes(r.status)
+  r.offerId===id&&
+  r.requesterEmail.toLowerCase()===email&&
+  ["Pending","Accepted"].includes(r.status)
  );
 
  if(duplicate){
@@ -278,29 +504,26 @@ function requestExchange(id){
   return;
  }
 
- requests.push({
- id:Date.now(),
- offerId:id,
- title:offer.title,
- owner:offer.owner,
- ownerEmail:offer.email,
- requester:logged.name,
- requesterEmail:email,
- offeredBook:"",
- status:"Pending",
- date:new Date().toISOString().slice(0,10)
- });
-
- const req=requests[requests.length-1];
  const offered=prompt("Enter the title of the book you are offering in exchange:");
 
  if(!offered||!offered.trim()){
-  requests.pop();
   alert("Exchange request cancelled.");
   return;
  }
 
- req.offeredBook=offered.trim();
+ requests.push({
+  id:Date.now(),
+  offerId:id,
+  title:offer.title,
+  owner:offer.owner,
+  ownerEmail:offer.email,
+  requester:logged.name,
+  requesterEmail:email,
+  offeredBook:offered.trim(),
+  status:"Pending",
+  date:new Date().toISOString().slice(0,10)
+ });
+
  save();
  alert("Exchange request sent successfully!");
 }
@@ -348,10 +571,10 @@ function cancelRequest(id){
 // STATUS LABEL
 function statusTag(status){
  const cls={
- "Accepted":"accepted",
- "Rejected":"rejected",
- "Completed":"completed",
- "Cancelled":"rejected"
+  "Accepted":"accepted",
+  "Rejected":"rejected",
+  "Completed":"completed",
+  "Cancelled":"rejected"
  };
  return '<span class="tag '+(cls[status]||"")+'">'+status+'</span>';
 }
@@ -364,10 +587,10 @@ function renderOffers(){
  const search=document.getElementById("search").value.toLowerCase();
 
  const filtered=offers.filter(o=>
- o.status==="Available"&&
- (o.title.toLowerCase().includes(search)||
- o.author.toLowerCase().includes(search)||
- o.category.toLowerCase().includes(search))
+  o.status==="Available"&&
+  (o.title.toLowerCase().includes(search)||
+  o.author.toLowerCase().includes(search)||
+  o.category.toLowerCase().includes(search))
  );
 
  if(!filtered.length){
@@ -381,7 +604,6 @@ function renderOffers(){
 
   const cover=document.createElement("div");
   cover.className="cover";
-  cover.textContent="📖";
 
   const body=document.createElement("div");
   body.className="cardbody";
@@ -411,6 +633,8 @@ function renderOffers(){
   body.append(title,author,category,condition,owner,wanted,button);
   card.append(cover,body);
   area.append(card);
+
+  loadCover(o,cover);
  });
 }
 
@@ -425,7 +649,7 @@ function renderMine(){
  }
 
  const mine=requests.filter(r=>
- r.requesterEmail.toLowerCase()===logged.email.toLowerCase()
+  r.requesterEmail.toLowerCase()===logged.email.toLowerCase()
  );
 
  if(!mine.length){
@@ -479,7 +703,7 @@ function renderReceived(){
  }
 
  const mine=requests.filter(r=>
- r.ownerEmail.toLowerCase()===logged.email.toLowerCase()
+  r.ownerEmail.toLowerCase()===logged.email.toLowerCase()
  );
 
  if(!mine.length){
@@ -543,15 +767,15 @@ function renderHistory(){
 // DASHBOARD
 function render(){
  document.getElementById("offerCount").textContent=
- offers.filter(o=>o.status==="Available").length;
+  offers.filter(o=>o.status==="Available").length;
 
  document.getElementById("requestCount").textContent=requests.length;
 
  document.getElementById("acceptedCount").textContent=
- requests.filter(r=>r.status==="Accepted").length;
+  requests.filter(r=>r.status==="Accepted").length;
 
  document.getElementById("completedCount").textContent=
- requests.filter(r=>r.status==="Completed").length;
+  requests.filter(r=>r.status==="Completed").length;
 
  renderOffers();
  renderMine();
