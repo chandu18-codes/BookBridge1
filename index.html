@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BookBridge | Admin Dashboard</title>
+<title>BookBridge | Digital Library</title>
 
 <style>
 :root {
@@ -13,9 +13,9 @@
   --green:#477A60;
   --gold:#D8B779;
   --white:#fff;
-  --red:#a94442;
 }
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
+html {scroll-behavior:smooth}
 body {
   margin:0;
   font-family:Arial,sans-serif;
@@ -25,102 +25,137 @@ body {
 header {
   background:var(--navy);
   color:white;
-  padding:20px 6%;
+  padding:18px 6%;
   display:flex;
   justify-content:space-between;
   align-items:center;
   flex-wrap:wrap;
-  gap:12px;
+  gap:15px;
 }
-.logo {
-  color:var(--gold);
-  font-size:25px;
-  font-weight:bold;
-}
-header a {
+.logo {font-size:25px;font-weight:bold;color:var(--gold)}
+nav {display:flex;gap:18px;flex-wrap:wrap}
+nav a {color:white;text-decoration:none;font-size:14px}
+nav a:hover {color:var(--gold)}
+.hero {
+  background:var(--navy);
   color:white;
-  text-decoration:none;
-}
-main {
-  padding:35px 6%;
-  max-width:1400px;
-  margin:auto;
-}
-h1 { margin-bottom:8px; }
-.subtitle { color:#777; margin-bottom:25px; }
-.stats {
+  padding:75px 8%;
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-  gap:18px;
-  margin-bottom:35px;
+  grid-template-columns:1.2fr .8fr;
+  gap:30px;
+  align-items:center;
 }
-.stat,.panel {
+.hero h1 {font-size:clamp(35px,5vw,60px);line-height:1.1;margin:15px 0}
+.hero h1 span {color:var(--gold)}
+.hero p {color:#ddd;line-height:1.8}
+.hero img {
+  width:100%;
+  height:310px;
+  object-fit:cover;
+  border-radius:15px;
+}
+button {
+  background:var(--green);
+  color:white;
+  border:0;
+  padding:11px 17px;
+  border-radius:7px;
+  cursor:pointer;
+  font-weight:600;
+}
+button:hover {opacity:.85}
+button:disabled {opacity:.5;cursor:not-allowed}
+.gold-btn {background:var(--gold);color:var(--navy)}
+.outline-btn {background:transparent;border:1px solid white}
+section {padding:55px 7%}
+.section-title {text-align:center;margin-bottom:30px}
+.section-title h2 {font-size:30px;margin-bottom:8px}
+.section-title p {color:#777}
+.stats,.features,.book-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:20px;
+}
+.stat,.feature,.card {
   background:white;
-  padding:22px;
   border-radius:12px;
+  padding:20px;
   box-shadow:0 4px 15px #0000000b;
 }
-.stat strong {
-  display:block;
-  font-size:32px;
-  color:var(--green);
-  margin-top:10px;
+.stat {text-align:center}
+.stat strong {font-size:30px;color:var(--green)}
+.feature {border-bottom:4px solid var(--gold)}
+.feature .emoji {font-size:30px}
+.controls {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:25px;
 }
-.panel { margin-bottom:25px; overflow:hidden; }
-.panel h2 { margin-top:0; }
-.table-wrap { overflow-x:auto; }
-table {
+input,select,textarea {
   width:100%;
-  border-collapse:collapse;
-  min-width:650px;
+  padding:12px;
+  border:1px solid #ccc;
+  border-radius:7px;
+  background:white;
+  font:inherit;
 }
-th,td {
-  padding:13px;
-  border-bottom:1px solid #eee;
-  text-align:left;
-  font-size:14px;
+.controls input,.controls select {flex:1;min-width:180px}
+.form {
+  max-width:550px;
+  margin:auto;
+  display:grid;
+  gap:14px;
+  background:white;
+  padding:25px;
+  border-radius:12px;
 }
-th { background:#f4f1e9; }
-button {
-  border:0;
-  border-radius:6px;
-  padding:8px 12px;
-  cursor:pointer;
-  margin:2px;
-  font-weight:bold;
+.book-cover {
+  height:145px;
+  background:#e9e1d2;
+  border-radius:8px;
+  display:grid;
+  place-items:center;
+  font-size:60px;
 }
-.approve { background:var(--green);color:white; }
-.reject { background:var(--red);color:white; }
-.neutral { background:var(--gold);color:var(--navy); }
-.delete { background:#555;color:white; }
-.refresh { background:var(--green);color:white;padding:11px 17px; }
-.empty {
-  text-align:center;
-  color:#777;
-  padding:22px;
+.card h3 {margin:14px 0 5px}
+.card p {font-size:14px;color:#666}
+.card .actions {display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.small-btn {padding:8px 11px;font-size:12px}
+.list-item {
+  padding:12px 0;
+  border-bottom:1px solid #ddd;
 }
-.status {
+.list-item:last-child {border:0}
+.tag {
   display:inline-block;
-  padding:5px 9px;
   background:#e6efe8;
   color:var(--green);
+  padding:5px 9px;
   border-radius:20px;
   font-size:12px;
 }
-footer {
-  text-align:center;
-  padding:25px;
-  background:var(--navy);
-  color:white;
-  font-size:13px;
-}
+.hidden {display:none}
 .notice {
   background:#fff8e9;
   border-left:4px solid var(--gold);
-  padding:13px;
-  margin-bottom:25px;
+  padding:12px;
+  margin:15px 0;
   font-size:13px;
   color:#555;
+}
+.cta {text-align:center;background:#e9e4d9}
+footer {
+  background:var(--navy);
+  color:white;
+  text-align:center;
+  padding:35px 20px;
+}
+footer p {color:#ccc;font-size:13px}
+@media(max-width:750px) {
+  .hero {grid-template-columns:1fr;padding:50px 7%}
+  .hero img {height:220px}
+  nav {gap:12px}
 }
 </style>
 </head>
@@ -128,394 +163,481 @@ footer {
 <body>
 
 <header>
-  <div class="logo">📚 BookBridge Admin</div>
-  <a href="index.html">← Back to Website</a>
+  <div class="logo">📚 BookBridge</div>
+  <nav>
+<a href="#home">Home</a>
+<a href="books.html">Explore Books</a>
+<a href="#donate">Donate</a>
+<a href="borrow.html">Borrow & Return</a>
+<a href="exchange.html">Book Exchange</a>
+<a href="#dashboard">Dashboard</a>
+<a href="auth.html">Login / Register</a>
+</nav>
 </header>
 
-<main>
-
-<h1>Admin Dashboard</h1>
-<p class="subtitle">Manage the BookBridge digital library.</p>
-
-<div class="notice">
-  This is an academic demonstration dashboard. Data is stored
-  in the browser's localStorage and is not shared between devices.
+<!-- HOME -->
+<div class="hero" id="home">
+  <div>
+    <p style="color:#D8B779;font-weight:bold;letter-spacing:2px">
+      CONNECTING READERS THROUGH KNOWLEDGE
+    </p>
+    <h1>Every Book Deserves <span>Another Chapter.</span></h1>
+    <p>
+      Discover, donate, borrow and exchange books.
+      Join a community where knowledge is shared
+      and every book finds a new reader.
+    </p>
+    <button class="gold-btn" onclick="goTo('books')">
+      Explore Books →
+    </button>
+    <button class="outline-btn" onclick="goTo('donate')">
+      Donate a Book
+    </button>
+  </div>
+  <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=900"
+       alt="Community library">
 </div>
 
-<button class="refresh" onclick="renderAll()">↻ Refresh Dashboard</button>
-
-<!-- OVERVIEW -->
-<div class="stats">
-  <div class="stat">
-    Total Books
-    <strong id="totalBooks">0</strong>
+<!-- IMPACT -->
+<section>
+  <div class="section-title">
+    <h2>Our Community Impact</h2>
+    <p>Every shared book makes a difference.</p>
   </div>
-  <div class="stat">
-    Donations
-    <strong id="totalDonations">0</strong>
+  <div class="stats">
+    <div class="stat">
+      <strong id="totalBooks">0</strong>
+      <p>Available Books</p>
+    </div>
+    <div class="stat">
+      <strong id="totalDonations">0</strong>
+      <p>Donations</p>
+    </div>
+    <div class="stat">
+      <strong id="totalBorrowed">0</strong>
+      <p>Borrow Requests</p>
+    </div>
+    <div class="stat">
+      <strong id="totalExchanges">0</strong>
+      <p>Exchange Offers</p>
+    </div>
   </div>
-  <div class="stat">
-    Borrow Requests
-    <strong id="totalBorrowings">0</strong>
-  </div>
-  <div class="stat">
-    Exchange Requests
-    <strong id="totalExchanges">0</strong>
-  </div>
-</div>
-
-<!-- BOOK MANAGEMENT -->
-<section class="panel">
-<h2>📚 Book Catalogue Management</h2>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Book ID</th>
-<th>Book Title</th>
-<th>Author</th>
-<th>Category</th>
-<th>Donor</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="bookTable"></tbody>
-</table>
-</div>
 </section>
 
-<!-- DONATION MANAGEMENT -->
-<section class="panel">
-<h2>💚 Donation Management</h2>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Book Title</th>
-<th>Author</th>
-<th>Category</th>
-<th>Donor</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="donationTable"></tbody>
-</table>
-</div>
+<!-- FEATURES -->
+<section style="background:white">
+  <div class="section-title">
+    <h2>What Can You Do?</h2>
+    <p>Everything you need to share the joy of reading.</p>
+  </div>
+  <div class="features">
+    <div class="feature">
+      <div class="emoji">📖</div>
+      <h3>Explore Books</h3>
+      <p>Discover books from different categories.</p>
+    </div>
+    <div class="feature">
+      <div class="emoji">💚</div>
+      <h3>Donate Books</h3>
+      <p>Give your old books a new purpose.</p>
+    </div>
+    <div class="feature">
+      <div class="emoji">📚</div>
+      <h3>Borrow Books</h3>
+      <p>Request books shared by the community.</p>
+    </div>
+    <div class="feature">
+      <div class="emoji">🔄</div>
+      <h3>Exchange Books</h3>
+      <p>Exchange books with fellow readers.</p>
+    </div>
+  </div>
 </section>
 
-<!-- BORROW MANAGEMENT -->
-<section class="panel">
-<h2>📖 Borrowing Management</h2>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Book ID</th>
-<th>Book Title</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="borrowTable"></tbody>
-</table>
-</div>
+<!-- CATALOGUE -->
+<section id="books">
+  <div class="section-title">
+    <h2>Explore Our Library</h2>
+    <p>Find your next favourite book.</p>
+  </div>
+
+  <div class="controls">
+    <input id="search" placeholder="Search book or author..."
+           oninput="renderBooks()">
+    <select id="category" onchange="renderBooks()">
+      <option value="">All Categories</option>
+      <option>Fiction</option>
+      <option>Education</option>
+      <option>Biography</option>
+      <option>Technology</option>
+      <option>Self Development</option>
+      <option>Science</option>
+    </select>
+  </div>
+  <div class="book-grid" id="bookList"></div>
 </section>
 
-<!-- EXCHANGE MANAGEMENT -->
-<section class="panel">
-<h2>🔄 Exchange Management</h2>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Offered Book</th>
-<th>Requested Book</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="exchangeTable"></tbody>
-</table>
-</div>
+<!-- DONATION -->
+<section id="donate" style="background:white">
+  <div class="section-title">
+    <h2>Donate a Book</h2>
+    <p>Help another reader discover something wonderful.</p>
+  </div>
+
+  <form class="form" id="donationForm">
+    <label>Book Title
+      <input id="bookTitle" placeholder="Enter book title" required>
+    </label>
+    <label>Author
+      <input id="author" placeholder="Enter author name" required>
+    </label>
+    <label>Category
+      <select id="bookCategory" required>
+        <option value="">Select category</option>
+        <option>Fiction</option>
+        <option>Education</option>
+        <option>Biography</option>
+        <option>Technology</option>
+        <option>Self Development</option>
+        <option>Science</option>
+      </select>
+    </label>
+    <label>Donor Name
+      <input id="donor" placeholder="Enter your name" required>
+    </label>
+    <button type="submit">Submit Donation</button>
+  </form>
 </section>
 
-</main>
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="section-title">
+    <h2>My Dashboard</h2>
+    <p>Manage your reading activities.</p>
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <h3>❤️ My Wishlist</h3>
+      <div id="wishlist">No saved books yet.</div>
+    </div>
+    <div class="feature">
+      <h3>📚 My Borrowings</h3>
+      <div id="borrowed">No borrow requests yet.</div>
+    </div>
+    <div class="feature">
+      <h3>💚 My Donations</h3>
+      <div id="myDonations">No donations yet.</div>
+    </div>
+    <div class="feature">
+      <h3>🔄 My Exchanges</h3>
+      <div id="myExchanges">No exchanges yet.</div>
+    </div>
+  </div>
+  <div class="notice">
+    This is a demonstration dashboard. Records are stored only
+    in this browser and are not shared with other users.
+  </div>
+  <button onclick="resetDemo()" style="background:#8c4545">
+    Reset Demo Data
+  </button>
+</section>
+
+<!-- ABOUT -->
+<section class="cta">
+  <div class="section-title">
+    <h2>About BookBridge</h2>
+    <p>
+      BookBridge is a digital public library and book exchange
+      platform connecting individuals, students, schools,
+      colleges, public libraries and book donors.
+    </p>
+    <h3>Read More. Share More. Learn Together.</h3>
+  </div>
+</section>
 
 <footer>
-📚 BookBridge | Digital Public Library and Book Exchange System
+  <div class="logo">📚 BookBridge</div>
+  <p>Connecting Communities Through Books.</p>
+  <p>Digital Public Library and Book Exchange System</p>
+  <p>© 2026 BookBridge | Academic Project Prototype</p>
 </footer>
 
 <script>
 
-// READ DATA FROM BOOKBRIDGE HOMEPAGE
+// DEMONSTRATION BOOK DATA
+const demoBooks = [
+ {id:1,title:"The Alchemist",author:"Paulo Coelho",category:"Fiction",donor:"Demo Library",available:true},
+ {id:2,title:"Atomic Habits",author:"James Clear",category:"Self Development",donor:"Demo Member",available:true},
+ {id:3,title:"Wings of Fire",author:"A.P.J. Abdul Kalam",category:"Biography",donor:"Demo Library",available:true},
+ {id:4,title:"Introduction to Algorithms",author:"Thomas Cormen",category:"Technology",donor:"Demo College",available:true},
+ {id:5,title:"Engineering Mathematics",author:"B.S. Grewal",category:"Education",donor:"Demo Member",available:true},
+ {id:6,title:"The Psychology of Money",author:"Morgan Housel",category:"Self Development",donor:"Demo Library",available:true},
+ {id:7,title:"A Brief History of Time",author:"Stephen Hawking",category:"Science",donor:"Demo Library",available:true}
+];
 
-function loadData(key, fallback = []) {
-  try {
-    const data = JSON.parse(localStorage.getItem(key));
-    return Array.isArray(data) ? data : fallback;
-  } catch {
-    return fallback;
-  }
+function load(key,fallback) {
+ try {
+   const value=JSON.parse(localStorage.getItem(key));
+   return value ?? fallback;
+ } catch { return fallback; }
 }
 
-// SAVE DATA
+let books=load("bookbridge_books",demoBooks);
+let wishlist=load("bookbridge_wishlist",[]);
+let borrowings=load("bookbridge_borrowings",[]);
+let donations=load("bookbridge_donations",[]);
+let exchanges=load("bookbridge_exchanges",[]);
 
-function saveData(key, data) {
-  localStorage.setItem(key, JSON.stringify(data));
+function goTo(id) {
+ document.getElementById(id).scrollIntoView({behavior:"smooth"});
 }
 
-// DISPLAY EMPTY TABLE MESSAGE
-
-function emptyRow(message, columns) {
-  return `<tr><td colspan="${columns}" class="empty">${message}</td></tr>`;
+function save() {
+ localStorage.setItem("bookbridge_books",JSON.stringify(books));
+ localStorage.setItem("bookbridge_wishlist",JSON.stringify(wishlist));
+ localStorage.setItem("bookbridge_borrowings",JSON.stringify(borrowings));
+ localStorage.setItem("bookbridge_donations",JSON.stringify(donations));
+ localStorage.setItem("bookbridge_exchanges",JSON.stringify(exchanges));
+ updateDashboard();
 }
-
-// BOOK MANAGEMENT
 
 function renderBooks() {
-  const books = loadData("bookbridge_books");
-  const table = document.getElementById("bookTable");
+ const search=document.getElementById("search").value.toLowerCase();
+ const category=document.getElementById("category").value;
+ const list=document.getElementById("bookList");
+ list.innerHTML="";
 
-  if (!books.length) {
-    table.innerHTML = emptyRow("No books found.", 7);
-    return;
-  }
+ const results=books.filter(b=>
+  (b.title.toLowerCase().includes(search) ||
+   b.author.toLowerCase().includes(search)) &&
+  (!category || b.category===category)
+ );
 
-  table.innerHTML = books.map(book => `
-    <tr>
-      <td>${book.id}</td>
-      <td>${escapeHTML(book.title)}</td>
-      <td>${escapeHTML(book.author)}</td>
-      <td>${escapeHTML(book.category)}</td>
-      <td>${escapeHTML(book.donor)}</td>
-      <td><span class="status">${book.available ? "Available" : "Requested"}</span></td>
-      <td>
-        <button class="delete"
-          onclick="deleteBook(${Number(book.id)})">
-          Delete
-        </button>
-      </td>
-    </tr>
-  `).join("");
+ if(!results.length) {
+  list.textContent="No matching books found.";
+  return;
+ }
+
+ results.forEach(book=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  const cover=document.createElement("div");
+  cover.className="book-cover";
+  cover.textContent="📖";
+
+  const title=document.createElement("h3");
+  title.textContent=book.title;
+
+  const author=document.createElement("p");
+  author.textContent="By "+book.author;
+
+  const categoryText=document.createElement("p");
+  categoryText.textContent=book.category;
+
+  const donor=document.createElement("p");
+  donor.textContent="Shared by: "+book.donor;
+
+  const status=document.createElement("span");
+  status.className="tag";
+  status.textContent=book.available?"Available":"Currently requested";
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const wish=document.createElement("button");
+  wish.className="small-btn";
+  wish.textContent=wishlist.includes(book.id)?"Saved ❤️":"♡ Wishlist";
+  wish.onclick=()=>toggleWishlist(book.id);
+
+  const borrow=document.createElement("button");
+  borrow.className="small-btn";
+  borrow.textContent="Borrow";
+  borrow.disabled=!book.available;
+  borrow.onclick=()=>borrowBook(book.id);
+
+  const exchange=document.createElement("button");
+  exchange.className="small-btn";
+  exchange.textContent="Exchange";
+  exchange.onclick=()=>exchangeBook(book.id);
+
+  actions.append(wish,borrow,exchange);
+  card.append(cover,title,author,categoryText,donor,status,actions);
+  list.append(card);
+ });
 }
 
-function deleteBook(id) {
-  if (!confirm("Delete this book?")) return;
-
-  let books = loadData("bookbridge_books");
-  let donations = loadData("bookbridge_donations");
-
-  books = books.filter(book => Number(book.id) !== id);
-  donations = donations.filter(bookId => Number(bookId) !== id);
-
-  saveData("bookbridge_books", books);
-  saveData("bookbridge_donations", donations);
-
-  renderAll();
+function toggleWishlist(id) {
+ wishlist=wishlist.includes(id)
+  ?wishlist.filter(x=>x!==id)
+  :[...wishlist,id];
+ save();
+ renderBooks();
 }
 
-// DONATION MANAGEMENT
+function borrowBook(id) {
+ const book=books.find(b=>b.id===id);
+ if(!book || !book.available)return;
 
-function renderDonations() {
-  const donationIds = loadData("bookbridge_donations");
-  const books = loadData("bookbridge_books");
+ if(borrowings.some(r=>r.id===id && r.status==="Pending")) {
+  alert("You have already requested this book.");
+  return;
+ }
 
-  const donatedBooks = books.filter(book =>
-    donationIds.some(id => Number(id) === Number(book.id))
-  );
-
-  const table = document.getElementById("donationTable");
-
-  if (!donatedBooks.length) {
-    table.innerHTML = emptyRow("No donations found.", 5);
-    return;
-  }
-
-  table.innerHTML = donatedBooks.map(book => `
-    <tr>
-      <td>${escapeHTML(book.title)}</td>
-      <td>${escapeHTML(book.author)}</td>
-      <td>${escapeHTML(book.category)}</td>
-      <td>${escapeHTML(book.donor)}</td>
-      <td>
-        <button class="approve"
-          onclick="approveDonation(${Number(book.id)})">
-          Approve
-        </button>
-        <button class="reject"
-          onclick="rejectDonation(${Number(book.id)})">
-          Reject
-        </button>
-      </td>
-    </tr>
-  `).join("");
+ borrowings.push({
+  id:id,
+  title:book.title,
+  status:"Pending"
+ });
+ book.available=false;
+ save();
+ renderBooks();
+ alert("Your demo borrow request has been submitted!");
 }
 
-function approveDonation(id) {
-  alert("Donation approved successfully!");
+function returnBook(id) {
+ const request=borrowings.find(r=>r.id===id);
+ const book=books.find(b=>b.id===id);
+ if(!request || !book)return;
+
+ request.status="Returned";
+ book.available=true;
+ save();
+ renderBooks();
 }
 
-function rejectDonation(id) {
-  if (!confirm("Reject and remove this donation?")) return;
+function exchangeBook(id) {
+ const book=books.find(b=>b.id===id);
+ if(!book)return;
 
-  let books = loadData("bookbridge_books");
-  let donations = loadData("bookbridge_donations");
+ const offer=prompt("Enter the title of your book to exchange:");
+ if(!offer || !offer.trim())return;
 
-  books = books.filter(book => Number(book.id) !== id);
-  donations = donations.filter(bookId => Number(bookId) !== id);
-
-  saveData("bookbridge_books", books);
-  saveData("bookbridge_donations", donations);
-
-  renderAll();
+ exchanges.push({
+  id:Date.now(),
+  requestedBook:book.title,
+  offeredBook:offer.trim(),
+  status:"Pending"
+ });
+ save();
+ alert("Your demo exchange offer has been recorded!");
 }
 
-// BORROW MANAGEMENT
+document.getElementById("donationForm").addEventListener("submit",e=>{
+ e.preventDefault();
 
-function renderBorrowings() {
-  const borrowings = loadData("bookbridge_borrowings");
-  const table = document.getElementById("borrowTable");
+ const book={
+  id:Date.now(),
+  title:document.getElementById("bookTitle").value.trim(),
+  author:document.getElementById("author").value.trim(),
+  category:document.getElementById("bookCategory").value,
+  donor:document.getElementById("donor").value.trim(),
+  available:true
+ };
 
-  if (!borrowings.length) {
-    table.innerHTML = emptyRow("No borrowing requests found.", 4);
-    return;
-  }
+ books.push(book);
+ donations.push(book.id);
+ save();
+ renderBooks();
+ e.target.reset();
+ alert("Book donation added successfully!");
+});
 
-  table.innerHTML = borrowings.map((request, index) => `
-    <tr>
-      <td>${request.id}</td>
-      <td>${escapeHTML(request.title)}</td>
-      <td><span class="status">${escapeHTML(request.status)}</span></td>
-      <td>
-        <button class="approve"
-          onclick="updateBorrow(${index},'Approved')">
-          Approve
-        </button>
-        <button class="reject"
-          onclick="updateBorrow(${index},'Rejected')">
-          Reject
-        </button>
-        <button class="neutral"
-          onclick="updateBorrow(${index},'Returned')">
-          Returned
-        </button>
-      </td>
-    </tr>
-  `).join("");
+function updateDashboard() {
+ document.getElementById("totalBooks").textContent=
+  books.filter(b=>b.available).length;
+
+ document.getElementById("totalDonations").textContent=
+  donations.length;
+
+ document.getElementById("totalBorrowed").textContent=
+  borrowings.length;
+
+ document.getElementById("totalExchanges").textContent=
+  exchanges.length;
+
+ const wishArea=document.getElementById("wishlist");
+ wishArea.replaceChildren();
+
+ const saved=books.filter(b=>wishlist.includes(b.id));
+ if(!saved.length) {
+  wishArea.textContent="No saved books yet.";
+ } else {
+  saved.forEach(b=>{
+   const item=document.createElement("div");
+   item.className="list-item";
+   item.textContent=b.title;
+   wishArea.append(item);
+  });
+ }
+
+ const borrowArea=document.getElementById("borrowed");
+ borrowArea.replaceChildren();
+
+ if(!borrowings.length) {
+  borrowArea.textContent="No borrow requests yet.";
+ } else {
+  borrowings.forEach(r=>{
+   const item=document.createElement("div");
+   item.className="list-item";
+   const title=document.createElement("span");
+   title.textContent=r.title+" – "+r.status+" ";
+   item.append(title);
+   if(r.status==="Pending") {
+    const btn=document.createElement("button");
+    btn.className="small-btn";
+    btn.textContent="Return";
+    btn.onclick=()=>returnBook(r.id);
+    item.append(btn);
+   }
+   borrowArea.append(item);
+  });
+ }
+
+ const donationArea=document.getElementById("myDonations");
+ donationArea.replaceChildren();
+ const donated=books.filter(b=>donations.includes(b.id));
+ if(!donated.length) {
+  donationArea.textContent="No donations yet.";
+ } else {
+  donated.forEach(b=>{
+   const item=document.createElement("div");
+   item.className="list-item";
+   item.textContent=b.title;
+   donationArea.append(item);
+  });
+ }
+
+ const exchangeArea=document.getElementById("myExchanges");
+ exchangeArea.replaceChildren();
+ if(!exchanges.length) {
+  exchangeArea.textContent="No exchanges yet.";
+ } else {
+  exchanges.forEach(x=>{
+   const item=document.createElement("div");
+   item.className="list-item";
+   item.textContent=x.offeredBook+" → "+x.requestedBook+" ("+x.status+")";
+   exchangeArea.append(item);
+  });
+ }
 }
 
-function updateBorrow(index, status) {
-  let borrowings = loadData("bookbridge_borrowings");
-  let books = loadData("bookbridge_books");
-
-  const request = borrowings[index];
-  if (!request) return;
-
-  request.status = status;
-
-  const book = books.find(b => Number(b.id) === Number(request.id));
-
-  if (book) {
-    if (status === "Approved") book.available = false;
-    if (status === "Rejected" || status === "Returned") {
-      book.available = true;
-    }
-  }
-
-  saveData("bookbridge_borrowings", borrowings);
-  saveData("bookbridge_books", books);
-
-  renderAll();
+function resetDemo() {
+ if(!confirm("Reset all your BookBridge demo data?"))return;
+ books=demoBooks.map(b=>({...b}));
+ wishlist=[];
+ borrowings=[];
+ donations=[];
+ exchanges=[];
+ save();
+ renderBooks();
+ alert("Demo data reset successfully.");
 }
 
-// EXCHANGE MANAGEMENT
-
-function renderExchanges() {
-  const exchanges = loadData("bookbridge_exchanges");
-  const table = document.getElementById("exchangeTable");
-
-  if (!exchanges.length) {
-    table.innerHTML = emptyRow("No exchange requests found.", 4);
-    return;
-  }
-
-  table.innerHTML = exchanges.map((exchange, index) => `
-    <tr>
-      <td>${escapeHTML(exchange.offeredBook)}</td>
-      <td>${escapeHTML(exchange.requestedBook)}</td>
-      <td><span class="status">${escapeHTML(exchange.status)}</span></td>
-      <td>
-        <button class="approve"
-          onclick="updateExchange(${index},'Approved')">
-          Approve
-        </button>
-        <button class="reject"
-          onclick="updateExchange(${index},'Rejected')">
-          Reject
-        </button>
-        <button class="neutral"
-          onclick="updateExchange(${index},'Completed')">
-          Complete
-        </button>
-      </td>
-    </tr>
-  `).join("");
-}
-
-function updateExchange(index, status) {
-  const exchanges = loadData("bookbridge_exchanges");
-
-  if (!exchanges[index]) return;
-
-  exchanges[index].status = status;
-
-  saveData("bookbridge_exchanges", exchanges);
-  renderAll();
-}
-
-// SAFE TEXT DISPLAY
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
-}
-
-// DASHBOARD OVERVIEW
-
-function renderAll() {
-  const books = loadData("bookbridge_books");
-  const donations = loadData("bookbridge_donations");
-  const borrowings = loadData("bookbridge_borrowings");
-  const exchanges = loadData("bookbridge_exchanges");
-
-  document.getElementById("totalBooks").textContent = books.length;
-  document.getElementById("totalDonations").textContent = donations.length;
-  document.getElementById("totalBorrowings").textContent = borrowings.length;
-  document.getElementById("totalExchanges").textContent = exchanges.length;
-
-  renderBooks();
-  renderDonations();
-  renderBorrowings();
-  renderExchanges();
-}
-
-// INITIAL LOAD
-
-renderAll();
+renderBooks();
+updateDashboard();
 
 </script>
-  <!-- SUPABASE CONNECTION -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-
-</body>
-</html>
-
 </body>
 </html>
