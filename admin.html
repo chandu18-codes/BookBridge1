@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookBridge | Admin Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#F5F1E8;color:#172B3A}
+header{background:#172B3A;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:24px;font-weight:bold;color:#D8B779}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+.hero{background:#172B3A;color:white;padding:35px 5%}
+.hero h1{margin:0;color:#D8B779}
+main{max-width:1200px;margin:auto;padding:25px 20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.stat,.panel{background:white;padding:20px;border-radius:10px;box-shadow:0 3px 12px #0001}
+.stat strong{display:block;font-size:28px;color:#477A60;margin-bottom:8px}
+.stat p{font-size:13px;color:#777}
+.panel{margin-top:25px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #eee;font-size:14px}
+th{background:#172B3A;color:white}
+button{border:0;padding:9px 13px;border-radius:6px;cursor:pointer;background:#477A60;color:white;margin:3px}
+.delete{background:#a34b4b}
+.gold{background:#D8B779;color:#172B3A}
+input,select{padding:11px;border:1px solid #ccc;border-radius:6px;margin:5px;width:100%}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.notice{background:#fff4d8;padding:13px;margin-top:15px;border-radius:6px;font-size:13px}
+footer{text-align:center;background:#172B3A;color:white;padding:25px;margin-top:30px}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.hero h1{font-size:25px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">📚 BookBridge Admin</div>
+<nav>
+<a href="index.html">Home</a>
+<a href="books.html">Books</a>
+<a href="borrow.html">Borrow</a>
+<a href="exchange.html">Exchange</a>
+<a href="auth.html">Account</a>
+</nav>
+</header>
+
+<div class="hero">
+<h1>Admin Dashboard</h1>
+<p>Manage your digital library and community activities.</p>
+</div>
+
+<main>
+
+<div class="stats">
+<div class="stat"><strong id="users">0</strong>Total Users</div>
+<div class="stat"><strong id="books">0</strong>Total Books</div>
+<div class="stat"><strong id="donations">0</strong>Donations</div>
+<div class="stat"><strong id="borrows">0</strong>Borrow Requests</div>
+<div class="stat"><strong id="exchanges">0</strong>Exchange Requests</div>
+</div>
+
+<div class="notice">
+Administrator demonstration panel. Data is currently stored in this browser using localStorage.
+</div>
+
+<div class="panel">
+<h2>👥 User Management</h2>
+<div id="userList"></div>
+</div>
+
+<div class="panel">
+<h2>📚 Book Catalogue Management</h2>
+<input id="bookSearch" placeholder="Search books..." oninput="renderBooks()">
+<div id="bookList"></div>
+</div>
+
+<div class="panel">
+<h2>🎁 Donation Management</h2>
+<div id="donationList"></div>
+</div>
+
+<div class="panel">
+<h2>📖 Borrowing Management</h2>
+<div id="borrowList"></div>
+</div>
+
+<div class="panel">
+<h2>🔄 Exchange Management</h2>
+<div id="exchangeList"></div>
+</div>
+
+<div class="panel">
+<h2>📊 Community Reports</h2>
+<div id="reports"></div>
+</div>
+
+</main>
+
+<footer>
+<h2 style="color:#D8B779">📚 BookBridge</h2>
+<p>Connecting Communities Through Books.</p>
+<p>© 2026 BookBridge</p>
+</footer>
+
+<script>
+
+function load(key){
+try{return JSON.parse(localStorage.getItem(key))||[]}
+catch{return []}
+}
+
+function save(key,data){
+localStorage.setItem(key,JSON.stringify(data));
+}
+
+function table(headers,rows){
+if(!rows.length)return "<p>No records available.</p>";
+return "<table><tr>"+headers.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+
+rows.map(row=>"<tr>"+row.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+
+"</table>";
+}
+
+// USER MANAGEMENT
+function renderUsers(){
+let users=load("bb_users");
+document.getElementById("users").textContent=users.length;
+
+document.getElementById("userList").innerHTML=table(
+["Name","Email","Action"],
+users.map((u,i)=>[
+u.name||"Unknown",
+u.email||"-",
+'<button class="delete" onclick="deleteUser('+i+')">Delete</button>'
+])
+);
+}
+
+function deleteUser(i){
+if(!confirm("Delete this user?"))return;
+let users=load("bb_users");
+users.splice(i,1);
+save("bb_users",users);
+render();
+}
+
+// BOOK MANAGEMENT
+function renderBooks(){
+let books=load("bb_books");
+let search=document.getElementById("bookSearch").value.toLowerCase();
+
+let filtered=books.map((b,i)=>({b,i})).filter(x=>
+(x.b.title||"").toLowerCase().includes(search)
+);
+
+document.getElementById("books").textContent=books.length;
+
+document.getElementById("bookList").innerHTML=table(
+["Book Title","Author","Action"],
+filtered.map(({b,i})=>[
+b.title||"-",
+b.author||"-",
+'<button class="delete" onclick="deleteBook('+i+')">Delete</button>'
+])
+);
+}
+
+function deleteBook(i){
+if(!confirm("Delete this book?"))return;
+let books=load("bb_books");
+books.splice(i,1);
+save("bb_books",books);
+render();
+}
+
+// DONATION MANAGEMENT
+function renderDonations(){
+let data=load("bb_donations");
+document.getElementById("donations").textContent=data.length;
+
+document.getElementById("donationList").innerHTML=table(
+["Donation","Status","Action"],
+data.map((d,i)=>[
+d.title||d.bookTitle||"Book donation",
+d.status||"Pending",
+'<button onclick="changeDonation('+i+',\'Approved\')">Approve</button>'+
+'<button class="delete" onclick="changeDonation('+i+',\'Rejected\')">Reject</button>'
+])
+);
+}
+
+function changeDonation(i,status){
+let data=load("bb_donations");
+data[i].status=status;
+save("bb_donations",data);
+render();
+}
+
+// BORROW MANAGEMENT
+function renderBorrows(){
+let data=load("bb_borrow_requests");
+document.getElementById("borrows").textContent=data.length;
+
+document.getElementById("borrowList").innerHTML=table(
+["Book","User","Status","Action"],
+data.map((r,i)=>[
+r.title||r.bookTitle||"-",
+r.name||r.userName||r.email||"-",
+r.status||"Pending",
+'<button onclick="changeBorrow('+i+',\'Approved\')">Approve</button>'+
+'<button class="delete" onclick="changeBorrow('+i+',\'Rejected\')">Reject</button>'
+])
+);
+}
+
+function changeBorrow(i,status){
+let data=load("bb_borrow_requests");
+data[i].status=status;
+save("bb_borrow_requests",data);
+render();
+}
+
+// EXCHANGE MANAGEMENT
+function renderExchanges(){
+let data=load("bb_exchange_requests");
+document.getElementById("exchanges").textContent=data.length;
+
+document.getElementById("exchangeList").innerHTML=table(
+["Book","Requester","Offered Book","Status","Action"],
+data.map((r,i)=>[
+r.title||"-",
+r.requester||"-",
+r.offeredBook||"-",
+r.status||"Pending",
+'<button class="delete" onclick="deleteExchange('+i+')">Delete</button>'
+])
+);
+}
+
+function deleteExchange(i){
+if(!confirm("Delete this exchange request?"))return;
+let data=load("bb_exchange_requests");
+data.splice(i,1);
+save("bb_exchange_requests",data);
+render();
+}
+
+// REPORTS
+function renderReports(){
+let users=load("bb_users");
+let books=load("bb_books");
+let donations=load("bb_donations");
+let borrows=load("bb_borrow_requests");
+let exchanges=load("bb_exchange_requests");
+
+document.getElementById("reports").innerHTML=`
+<p>Registered Users: ${users.length}</p>
+<p>Available Catalogue Records: ${books.length}</p>
+<p>Approved Donations: ${donations.filter(x=>x.status==="Approved").length}</p>
+<p>Approved Borrow Requests: ${borrows.filter(x=>x.status==="Approved").length}</p>
+<p>Completed Exchanges: ${exchanges.filter(x=>x.status==="Completed").length}</p>
+`;
+}
+
+// DASHBOARD
+function render(){
+renderUsers();
+renderBooks();
+renderDonations();
+renderBorrows();
+renderExchanges();
+renderReports();
+}
+
+render();
+
+</script>
+</body>
+</html>
